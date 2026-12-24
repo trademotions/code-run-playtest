@@ -200,7 +200,7 @@ header{
  font:800 clamp(10px,3.2cqw,14px)/1 var(--menu);
 }
 .nitro-arrow{font-size:1.35em;animation:nitro-arrow .8s ease-in-out infinite alternate}
-@keyframes nitro-arrow{to{transform:translateY(-3px);opacity:.65}}
+@keyframes nitro-arrow{to{translate:0 -3px;opacity:.65}}
 .nitro-ready{border-color:var(--lime)}
 .nitro-ready #letters,.nitro-ready .micro{opacity:.27}
 .nitro-active{border-color:#ffb85b;box-shadow:inset 0 0 14px #f3984260}
@@ -583,13 +583,13 @@ main:not(.run) :is(#reward-pop,#notice,#magnet-edge){display:none}
  flex-wrap:wrap;
  gap:8px;
 }
-#info button.sound-toggle{
+#info button.music-toggle{
  min-height:36px;
  padding:6px 9px;
  --bevel:6px;
  font-size:12px;
+ border-color:var(--lime);
 }
-#info button.sound-toggle[aria-pressed="true"]{border-color:var(--lime)}
 #info button.primary{
  border-color:var(--lime);
  background:var(--lime);
@@ -602,7 +602,22 @@ main:not(.run) :is(#reward-pop,#notice,#magnet-edge){display:none}
 }
 #info button:disabled{background:#1b1924;color:var(--muted);border-color:#423d52;cursor:default}
 .button-label,.button-icon{pointer-events:none}
-.button-icon{font-size:1.15em;line-height:1}
+.button-icon{position:relative;display:inline-block;flex:none;width:.9em;height:.9em;vertical-align:-.08em}
+.icon-play,.icon-arrow,.icon-star{background:currentColor}
+.icon-play{clip-path:polygon(10% 0,100% 50%,10% 100%)}
+.icon-arrow{
+ clip-path:polygon(0 41%,68% 41%,43% 16%,56% 3%,100% 50%,56% 97%,43% 84%,68% 59%,0 59%);
+ transform:rotate(var(--arrow-angle,0deg));
+}
+.icon-arrow.upper-right{--arrow-angle:-45deg}
+.icon-arrow.left{--arrow-angle:180deg}
+.icon-arrow.up{--arrow-angle:-90deg}
+.icon-arrow.down{--arrow-angle:90deg}
+.icon-pause{background:linear-gradient(90deg,currentColor 0 34%,transparent 34% 66%,currentColor 66%)}
+.icon-star{clip-path:polygon(50% 0,63% 35%,100% 38%,72% 62%,82% 100%,50% 79%,18% 100%,28% 62%,0 38%,37% 35%)}
+.icon-restart::before,.icon-restart::after{content:"";position:absolute}
+.icon-restart::before{inset:10%;border:.11em solid currentColor;border-right-color:transparent;border-radius:50%}
+.icon-restart::after{right:0;top:0;width:48%;height:48%;background:currentColor;clip-path:polygon(100% 0,100% 100%,0 100%)}
 .menu-controls{color:var(--muted)}
 .menu-credit{
  color:var(--muted);
@@ -758,11 +773,11 @@ main::after{
   <div id="nitro-panel" class="hud-chip hud-word">
    <span class="micro">Letters</span><span id="letters"><span id="letter-0">R</span><span id="letter-1">U</span><span id="letter-2">N</span><span id="letter-3">N</span><span id="letter-4">E</span><span id="letter-5">R</span></span>
    <button id="nitro-trigger" type="button" aria-label="Activate RUNNER nitro" hidden disabled>
-    <span>RUNNER</span><span class="nitro-prompt"><span class="nitro-arrow" aria-hidden="true">↑</span>TAP ME</span>
+    <span>RUNNER</span><span class="nitro-prompt"><span class="nitro-arrow button-icon icon-arrow up" aria-hidden="true"></span>TAP ME</span>
    </button>
    <span id="nitro-time" hidden></span><div id="nitro-meter" class="effect-meter" hidden><i id="nitro-fill"></i></div>
   </div>
-  <button id="pause" type="button" aria-label="Pause">Ⅱ</button>
+  <button id="pause" type="button" aria-label="Pause"><span class="button-icon icon-pause" aria-hidden="true"></span></button>
   <div id="speed" aria-label="Speed"><span id="speed-value"></span><span id="boost-time" class="boost-time" hidden></span><span id="boost-meter" class="effect-meter" hidden><i id="boost-fill"></i></span></div>
   <div id="danger" role="group" aria-label="Pursuit pressure">
    <span class="micro">Pursuit</span><div class="pursuit-track"><div id="alert"></div></div>
@@ -822,6 +837,7 @@ function finishStartup(){
   game.inert=false
   game.removeAttribute('aria-busy')
   telegramApp?.ready()
+  unlockGameAudio()
   window.removeEventListener('keydown',blockStartupKeys,true)
   window.removeEventListener('error',showStartupError)
  }
@@ -3207,16 +3223,16 @@ const sfxAssets={"01_menu_click":{"data":"data:audio/mp4;base64,AAAAHGZ0eXBNNEEg
 
 ;
 // Plays the supplied CODE RUN audio pack. The browser audio context is created
-// only from unlock(), which the game calls on trusted keyboard/touch input.
+// only from unlock(), which tries autoplay and retries on keyboard/touch input.
 function createGameAudio(assets){
  const limit=12, preference='code-run-muted'
  const buffers=new Map(), decoding=new Map(), voices=new Set()
  const loops=new Map(), lastPlayed=new Map(), stopRevisions=new Map()
- let context, master, activation, suspended=false, generation=0, muted=false
- try{muted=globalThis.localStorage?.getItem(preference)==='1'}catch{}
+ let context, master, activation, suspended=false, generation=0, musicMuted=false
+ try{musicMuted=globalThis.localStorage?.getItem(preference)==='1'}catch{}
 
  const clock=()=>globalThis.performance?.now()??Date.now()
- const canPlay=()=>context?.state==='running'&&!muted&&!suspended
+ const canPlay=()=>context?.state==='running'&&!suspended
  const volumeOf=value=>Math.max(0,Math.min(1,value??1))
 
  function fade(parameter,value,duration){
@@ -3283,7 +3299,7 @@ function createGameAudio(assets){
  }
 
  function play(key,{volume=1,rate=1,minimumInterval=.04}={}){
-  if(!context||muted||suspended||!assets[key])return
+  if(!context||suspended||!assets[key])return
   if(buffers.has(key)&&canPlay()){
    startEffect(key,buffers.get(key),volumeOf(volume),rate,minimumInterval)
    return
@@ -3313,7 +3329,7 @@ function createGameAudio(assets){
 
  function syncLoop(loop){
   const key=loop.key
-  if(!key||!canPlay()||loop.pending||loop.voice)return
+  if(!key||!canPlay()||(loop.music&&musicMuted)||loop.pending||loop.voice)return
   if(buffers.has(key)&&!buffers.get(key))return
   const request={}
   loop.pending=request
@@ -3339,7 +3355,7 @@ function createGameAudio(assets){
   let loop=loops.get(group)
   if(!loop){
    if(!key)return
-   loop={key:null,volume:0,offset:0,voice:null,pending:null}
+   loop={key:null,volume:0,offset:0,voice:null,pending:null,music:group==='menu'}
    loops.set(group,loop)
   }
   const next=assets[key]?.loop?key:null
@@ -3369,7 +3385,7 @@ function createGameAudio(assets){
    if(!context){
     context=new AudioContext()
     master=context.createGain()
-    master.gain.value=muted||suspended?0:.85
+    master.gain.value=suspended?0:.85
     master.connect(context.destination)
     context.onstatechange=()=>{if(canPlay())for(const loop of loops.values())syncLoop(loop)}
    }
@@ -3381,36 +3397,37 @@ function createGameAudio(assets){
   }catch{return Promise.resolve(false)}
  }
 
- function setMuted(value){
-  if(muted===Boolean(value))return
-  muted=Boolean(value)
-  try{globalThis.localStorage?.setItem(preference,muted?'1':'0')}catch{}
-  if(!context)return
-  fade(master.gain,muted||suspended?0:.85,.08)
-  if(muted)silence()
-  else if(canPlay())for(const loop of loops.values())syncLoop(loop)
+ function setMusicMuted(value){
+  if(musicMuted===Boolean(value))return
+  musicMuted=Boolean(value)
+  try{globalThis.localStorage?.setItem(preference,musicMuted?'1':'0')}catch{}
+  const menu=loops.get('menu')
+  if(!menu)return
+  if(musicMuted)stopLoop(menu,true)
+  else syncLoop(menu)
  }
 
  function setSuspended(value){
   if(suspended===Boolean(value))return
   suspended=Boolean(value)
   if(!context)return
-  fade(master.gain,suspended||muted?0:.85,.08)
+  fade(master.gain,suspended?0:.85,.08)
   if(suspended)silence()
-  else if(!muted)unlock()
+  else unlock()
  }
 
  function preload(keys){
-  if(context&&!muted)for(const key of keys)fetchBuffer(key)
+  if(context)for(const key of keys)fetchBuffer(key)
  }
 
- return {unlock,play,stop,setLoop,setMuted,setSuspended,preload,get muted(){return muted}}
+ return {unlock,play,stop,setLoop,setMusicMuted,setSuspended,preload,get musicMuted(){return musicMuted}}
 }
 
 ;
 const T=THREE, $=id=>document.getElementById(id), main=document.querySelector('main')
 const gameAudio=createGameAudio(sfxAssets)
 const menuTracks=['menu_music_1','menu_music_2','menu_music_3']
+const musicAction=()=>gameAudio.musicMuted?'Music On':'Music Off'
 const isMenuScreen=screen=>screen==='start'||screen==='levels'
 let menuTrackIndex=-1
 const ambientAudio=['31_endless_city_loop','32_night_circuit_loop','33_net_loop']
@@ -4142,11 +4159,11 @@ function panel(m){
  const info=$('info')
  info.hidden=['intro','run','fail'].includes(m)
  if(info.hidden){info.innerHTML='';return}
- const btn=(id,label,primary=false,icon='↗')=>'<button type="button" data-cmd="'+id+'"'+(primary?' class="primary"':'')+'><span class="button-label">'+label+'</span><span class="button-icon" aria-hidden="true">'+icon+'</span></button>'
- const restart=btn('retry','Restart',m==='end'&&lives===0,'↻')
- const home=btn('home','Main menu',false,'←')
+ const btn=(id,label,primary=false,icon='arrow upper-right')=>'<button type="button" data-cmd="'+id+'"'+(primary?' class="primary"':'')+'><span class="button-label">'+label+'</span><span class="button-icon icon-'+icon+'" aria-hidden="true"></span></button>'
+ const restart=btn('retry','Restart',m==='end'&&lives===0,'restart')
+ const home=btn('home','Main menu',false,'arrow left')
  const credit='<span class="menu-credit">made by tonyvice_</span>'
- const soundSwitch='<button type="button" class="sound-toggle" data-cmd="sound" aria-pressed="'+!gameAudio.muted+'">'+(gameAudio.muted?'Sound off':'Sound on')+'</button>'
+ const musicSwitch='<button type="button" class="music-toggle" data-cmd="music">'+musicAction()+'</button>'
  const title=value=>{
   const heading=value.toUpperCase()
   return '<strong class="menu-title menu-glitch" data-glitch="'+heading+'">'+heading+'</strong>'
@@ -4154,32 +4171,29 @@ function panel(m){
  const stats='<div class="menu-stats">'+[['Score',score],['Coins',coins],['Distance',Math.floor(d)+' m'],['Time',Math.max(0,age-introLength).toFixed(1)+' s']].map(([label,value])=>'<div><small>'+label+'</small><b>'+value+'</b></div>').join('')+'</div>'
  if(m==='start'){
   galleryFit=null
-  info.innerHTML='<div class="brand-lockup"><h1 class="brand" aria-label="CODE RUN">'+wordmark+'</h1></div><section class="menu-card"><div class="menu-status"><small class="menu-kicker">'+mapNames[mapIndex].toUpperCase()+'</small>'+soundSwitch+'</div>'+title('City Run')+
+  info.innerHTML='<div class="brand-lockup"><h1 class="brand" aria-label="CODE RUN">'+wordmark+'</h1></div><section class="menu-card"><div class="menu-status"><small class="menu-kicker">'+mapNames[mapIndex].toUpperCase()+'</small>'+musicSwitch+'</div>'+title('City Run')+
    '<div class="hero-selector" role="group" aria-label="Choose runner"><button type="button" data-cmd="hero-prev" aria-label="Previous runner">‹</button><div><small class="menu-kicker">RUNNER</small><span id="hero-name" aria-live="polite">'+heroes[selectedHero].name+'</span></div><button type="button" data-cmd="hero-next" aria-label="Next runner">›</button></div>'+
-   btn('play','Start run',true,'▶')+btn('levels','Select level')+(started?restart:'')+
-   '<small class="menu-controls">SWIPE OR ARROW KEYS<br>← → Lane &nbsp; ↑ Jump &nbsp; ↓ Slide</small>'+credit+'</section>'
+   btn('play','Start run',true,'play')+btn('levels','Select level')+(started?restart:'')+
+   '<small class="menu-controls">SWIPE OR ARROW KEYS<br><span class="button-icon icon-arrow left" aria-hidden="true"></span> <span class="button-icon icon-arrow" aria-hidden="true"></span> Lane &nbsp; <span class="button-icon icon-arrow up" aria-hidden="true"></span> Jump &nbsp; <span class="button-icon icon-arrow down" aria-hidden="true"></span> Slide</small>'+credit+'</section>'
  }else if(m==='levels'){
   previewIndex=mapIndex;previewTime=0
   info.innerHTML='<div class="map-heading">'+title('Select level')+'</div><section class="menu-card map-card">'+
    '<div class="map-selector" role="group" aria-label="Choose level"><button type="button" data-cmd="map-prev" aria-label="Previous level">‹</button>'+
    '<div class="map-caption"><small id="map-position" aria-hidden="true"></small><b id="map-name" aria-live="polite"></b><small id="map-detail"></small></div>'+
    '<button type="button" data-cmd="map-next" aria-label="Next level">›</button></div>'+
-   btn('launch-map','Start run',true,'▶')+btn('back','Back',false,'←')+'</section>'
+   btn('launch-map','Start run',true,'play')+btn('back','Back',false,'arrow left')+'</section>'
   updateMapPreviewLabels()
  }else{
   const heading=m==='pause'?'Run paused':reasons[failure]
-  info.innerHTML='<section class="menu-card">'+(m==='pause'?'<div class="menu-status">'+title(heading)+soundSwitch+'</div>':title(heading))+stats+(m==='pause'?btn('resume','Resume',true,'▶'):lives>0?btn('continue','Continue · 1 star',true,'★'):'')+restart+home+(m==='pause'?credit:'')+'</section>'
+  info.innerHTML='<section class="menu-card">'+(m==='pause'?'<div class="menu-status">'+title(heading)+musicSwitch+'</div>':title(heading))+stats+(m==='pause'?btn('resume','Resume',true,'play'):lives>0?btn('continue','Continue · 1 star',true,'star'):'')+restart+home+(m==='pause'?credit:'')+'</section>'
  }
 }
 function menuCommand(cmd){
- if(cmd==='sound'){
-  gameAudio.setMuted(!gameAudio.muted)
-  const control=$('info').querySelector?.('[data-cmd="sound"]')
-  if(control){
-   control.textContent=gameAudio.muted?'Sound off':'Sound on'
-   control.setAttribute('aria-pressed',String(!gameAudio.muted))
-  }
-  if(!gameAudio.muted)gameAudio.play('01_menu_click')
+ if(cmd==='music'){
+  gameAudio.setMusicMuted(!gameAudio.musicMuted)
+  const control=$('info').querySelector?.('[data-cmd="music"]')
+  if(control)control.textContent=musicAction()
+  gameAudio.play('01_menu_click')
   return
  }
  if(mode==='start'&&(cmd==='hero-prev'||cmd==='hero-next')){
@@ -4277,6 +4291,7 @@ function collectCoin(o,dz){
 }
 function flyLetter(i,o,dz){
  const flight=letterFlights[i]
+ gameAudio.play('12_letter_hud')
  letterPoint.set(o.l*2,o.y+.37,dz).project(camera)
  const bounds=main.getBoundingClientRect?.()
  const slot=flight.slot.getBoundingClientRect?.()
@@ -4293,7 +4308,6 @@ function animateLetters(){
   flight.label.hidden=u>=1
   if(u>=1){
    flight.slot.className='filled landed';flight.started=null
-   gameAudio.play('12_letter_hud')
    if(count===fullWord&&letterFlights.every(f=>f.started===null))gameAudio.play('13_runner_complete')
    continue
   }
