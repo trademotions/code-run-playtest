@@ -604,6 +604,12 @@ main:not(.run) :is(#reward-pop,#notice,#magnet-edge){display:none}
 .button-label,.button-icon{pointer-events:none}
 .button-icon{font-size:1.15em;line-height:1}
 .menu-controls{color:var(--muted)}
+.menu-credit{
+ color:var(--muted);
+ font:700 clamp(10px,2.7cqw,12px)/1.2 var(--mono);
+ text-align:center;
+ text-transform:none;
+}
 .menu-controls kbd{
  display:inline-block;
  padding:0 .25em;
@@ -4139,6 +4145,7 @@ function panel(m){
  const btn=(id,label,primary=false,icon='↗')=>'<button type="button" data-cmd="'+id+'"'+(primary?' class="primary"':'')+'><span class="button-label">'+label+'</span><span class="button-icon" aria-hidden="true">'+icon+'</span></button>'
  const restart=btn('retry','Restart',m==='end'&&lives===0,'↻')
  const home=btn('home','Main menu',false,'←')
+ const credit='<span class="menu-credit">made by tonyvice_</span>'
  const soundSwitch='<button type="button" class="sound-toggle" data-cmd="sound" aria-pressed="'+!gameAudio.muted+'">'+(gameAudio.muted?'Sound off':'Sound on')+'</button>'
  const title=value=>{
   const heading=value.toUpperCase()
@@ -4150,7 +4157,7 @@ function panel(m){
   info.innerHTML='<div class="brand-lockup"><h1 class="brand" aria-label="CODE RUN">'+wordmark+'</h1></div><section class="menu-card"><div class="menu-status"><small class="menu-kicker">'+mapNames[mapIndex].toUpperCase()+'</small>'+soundSwitch+'</div>'+title('City Run')+
    '<div class="hero-selector" role="group" aria-label="Choose runner"><button type="button" data-cmd="hero-prev" aria-label="Previous runner">‹</button><div><small class="menu-kicker">RUNNER</small><span id="hero-name" aria-live="polite">'+heroes[selectedHero].name+'</span></div><button type="button" data-cmd="hero-next" aria-label="Next runner">›</button></div>'+
    btn('play','Start run',true,'▶')+btn('levels','Select level')+(started?restart:'')+
-   '<small class="menu-controls">SWIPE OR ARROW KEYS<br>← → Lane &nbsp; ↑ Jump &nbsp; ↓ Slide</small></section>'
+   '<small class="menu-controls">SWIPE OR ARROW KEYS<br>← → Lane &nbsp; ↑ Jump &nbsp; ↓ Slide</small>'+credit+'</section>'
  }else if(m==='levels'){
   previewIndex=mapIndex;previewTime=0
   info.innerHTML='<div class="map-heading">'+title('Select level')+'</div><section class="menu-card map-card">'+
@@ -4161,7 +4168,7 @@ function panel(m){
   updateMapPreviewLabels()
  }else{
   const heading=m==='pause'?'Run paused':reasons[failure]
-  info.innerHTML='<section class="menu-card">'+(m==='pause'?'<div class="menu-status">'+title(heading)+soundSwitch+'</div>':title(heading))+stats+(m==='pause'?btn('resume','Resume',true,'▶'):lives>0?btn('continue','Continue · 1 star',true,'★'):'')+restart+home+'</section>'
+  info.innerHTML='<section class="menu-card">'+(m==='pause'?'<div class="menu-status">'+title(heading)+soundSwitch+'</div>':title(heading))+stats+(m==='pause'?btn('resume','Resume',true,'▶'):lives>0?btn('continue','Continue · 1 star',true,'★'):'')+restart+home+(m==='pause'?credit:'')+'</section>'
  }
 }
 function menuCommand(cmd){
