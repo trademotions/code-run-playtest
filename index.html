@@ -4104,12 +4104,13 @@ function place(t,n){
  const scheduledReward=n%8===1?'magnet':n%16===10?5:n%8===2||n%8===6?2:null
  let j=0
  for(const o of t.items){
- o.hit=Boolean(o.life||(o.breatherCoin&&!t.plan.breather)||(o.reward&&o.reward!==scheduledReward)||(o.energy&&n%4!==(o.energy===3?0:2))||(o.value===0&&lettersLocked()))
+ o.hit=Boolean(o.life||(o.breatherCoin&&!t.plan.breather)||(o.reward&&o.reward!==scheduledReward)||(o.energy&&n%4!==(o.energy===3?0:2)))
  o.a.visible=!o.hit;o.a.position.set(o.l*2,(o.life||o.reward) ? .58 : o.type===undefined ? o.y : 0,-o.d-obstacleApproach(o.type,d-n*L-o.d))
  if(o.type!==undefined)o.a.rotation.set(0,0,0)
  if(o.value===0){
- o.char=word[(n*2+j++)%6]
- o.a.children[0].geometry=letterGeometry[o.char];o.a.rotation.set(0,0,0)
+ o.letterStart=(n*2+j++)%word.length
+ setRouteLetter(o)
+ o.a.rotation.set(0,0,0)
  }
  if(o.type!==undefined)netArt.apply(o.a,net,'obstacle')
  else netArt.apply(o.a,net,'pickup',pickupTint(o))
@@ -4305,6 +4306,17 @@ function canStartNitro(){
  return count===fullWord&&nitro===0&&letterFlights.every(flight=>flight.started===null)
 }
 function lettersLocked(){return nitro>0||count===fullWord}
+function setRouteLetter(o,canSpawn=true){
+ o.letterIndex=-1
+ if(canSpawn&&!lettersLocked()){
+  let slot=o.letterStart
+  while(count&(1<<slot))slot=(slot+1)%word.length
+  o.letterIndex=slot
+  o.a.children[0].geometry=letterGeometry[word[slot]]
+ }
+ o.hit=o.letterIndex<0
+ o.a.visible=!o.hit
+}
 function hideRouteLetters(){
  for(const track of tracks)for(const o of track.items)if(o.value===0){o.hit=true;o.a.visible=false}
 }
@@ -4323,8 +4335,7 @@ function finishNitro(){
  syncSoundLoops()
  clearLetters()
  for(const track of tracks)for(const o of track.items)if(o.value===0){
-  o.hit=track.n*L+o.d-d<4
-  o.a.visible=!o.hit
+  setRouteLetter(o,track.n*L+o.d-d>=4)
  }
 }
 function celebrate(text,kind,priority,duration){
@@ -4538,7 +4549,7 @@ function tick(dt){
  if(o.a.visible&&(o.type<4||o.type>=9)){const f=Math.min(1,(age-o.time)*2);o.a.rotation.z=f*1.6;o.a.position.x=o.l*2+f*1.45;o.a.position.y=Math.sin(f*Math.PI)*.52+f*.23;o.a.position.z=o.impactZ-f*2}
  continue
  }
- if(o.value===0&&lettersLocked())continue
+ if(o.value===0&&(lettersLocked()||(count&(1<<o.letterIndex))))continue
  const attracted=magnet>0&&o.value>0&&dz>=-4.8&&dz<=.64
  const inReach=Math.abs(dz)<=(o.depth||.64)&&Math.abs(o.l*2-x)<=(o.width??.81)
  if(!attracted&&!inReach)continue
@@ -4590,11 +4601,18 @@ function tick(dt){
  }
  if(o.value)awardCoin(o,dz)
  else{
- const idx=[...word].findIndex((c,i)=>c===o.char&&!(count&(1<<i)))
- if(idx>=0){count|=1<<idx;flyLetter(idx,o,dz)}
+ const idx=o.letterIndex
+ count|=1<<idx;flyLetter(idx,o,dz)
+ o.hit=true
  if(count===fullWord){
   score+=100;note('RUNNER +100 · NITRO READY')
   hideRouteLetters()
+ }else{
+  for(const track of tracks)for(const letter of track.items){
+   if(letter.value===0&&!letter.hit&&letter.letterIndex===idx){
+    setRouteLetter(letter,track.n*L+letter.d-d>=4)
+   }
+  }
  }
  }
  o.a.visible=false
