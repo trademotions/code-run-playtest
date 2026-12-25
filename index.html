@@ -325,7 +325,7 @@ footer{bottom:var(--bottom)}
 .run #alert{animation:route-glow 1.4s ease-in-out infinite alternate}
 @keyframes route-flow{to{background-position:-15px 0}}
 @keyframes route-glow{from{opacity:.68}to{opacity:1}}
-#notice,#countdown,#reward-pop{
+#countdown{
  position:absolute;
  left:var(--edge);
  right:var(--edge);
@@ -333,11 +333,14 @@ footer{bottom:var(--bottom)}
  pointer-events:none;
 }
 #notice,#reward-pop{
- top:calc(var(--top) + 132px);
+ position:relative;
+ grid-column:1/-1;
+ justify-self:center;
  padding:8px 18px;
- margin-inline:auto;
  width:max-content;
- max-width:calc(100% - 2 * var(--edge));
+ max-width:90%;
+ text-align:center;
+ pointer-events:none;
  --holo:var(--cyan);
  --bevel:12px;
  color:var(--holo);
@@ -367,7 +370,7 @@ footer{bottom:var(--bottom)}
  background:#151327ee;
  font:700 clamp(8px,2.5cqw,12px)/1.1 var(--mono);
 }
-#power-status{grid-column:1/-1;display:flex;gap:5px}
+#power-status{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px}
 #power-status[hidden]{display:none}
 #magnet-status{color:var(--cyan)}
 #multiplier-status{color:var(--lime)}
@@ -390,14 +393,50 @@ footer{bottom:var(--bottom)}
 #reward-pop{
  font:700 clamp(16px,4.8cqw,24px)/1.1 var(--menu);
  letter-spacing:.075em;
+ transform-origin:center top;
 }
 #reward-pop.star,#reward-pop.rare{--holo:var(--alert)}
 #reward-pop.milestone,#reward-pop.multiply{--holo:var(--lime)}
+#reward-pop.energy{--holo:#6cd8ff}
+#reward-pop.energy.rare{--holo:#e5a5ff}
 #reward-pop.nitro{--holo:#ffcd77}
 #reward-pop.arc{
  --holo:#ffda69;
  box-shadow:inset 0 0 15px #ffd65ca0;
  letter-spacing:.11em;
+}
+.run #reward-pop[data-mark]:not([data-mark=""]){
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:clamp(6px,2.4cqw,12px);
+ padding:6px clamp(8px,3cqw,16px);
+ font:800 clamp(10px,3cqw,15px)/1.05 var(--menu);
+ letter-spacing:.06em;
+}
+#reward-pop[data-mark]:not([data-mark=""])::before{
+ content:attr(data-mark);
+ position:static;
+ flex:none;
+ height:auto;
+ background:none;
+ opacity:1;
+ color:var(--white);
+ font:800 clamp(23px,9cqw,44px)/1 var(--display);
+ letter-spacing:-.08em;
+ text-shadow:2px 2px var(--ink),0 0 11px var(--holo);
+ transform:skewX(-8deg);
+}
+#reward-pop[data-timer]:not([data-timer=""])::after{
+ content:attr(data-timer);
+ flex:none;
+ padding:3px 4px;
+ border:1px solid currentColor;
+ background:#111018dd;
+ font:700 clamp(10px,3cqw,14px)/1 var(--mono);
+ font-variant-numeric:tabular-nums;
+ letter-spacing:0;
+ text-shadow:none;
 }
 main:not(.run) :is(#reward-pop,#notice,#magnet-edge){display:none}
 #magnet-edge{
@@ -670,7 +709,7 @@ main:not(.run) #danger{grid-column:2}
 }
 
 /* Optional 2 × 2 raster for the overlays. Disabled unless explicitly enabled. */
-main[data-pixel-ui] :is(header,footer,#notice,#reward-pop,#countdown,#info){
+main[data-pixel-ui] :is(header,footer,#countdown,#info){
  filter:url(#interface-pixelation);
 }
 /* Ordered 4 × 4 Bayer grain across the scene, HUD and menus. */
@@ -787,9 +826,9 @@ main::after{
    <div id="magnet-status" class="power-readout" hidden><span id="magnet-time"></span><div class="effect-meter"><i id="magnet-fill"></i></div></div>
    <div id="multiplier-status" class="power-readout" hidden><span id="multiplier-time"></span><div class="effect-meter"><i id="multiplier-fill"></i></div></div>
   </div>
+  <div id="notice"></div>
+  <div id="reward-pop" role="status" hidden></div>
  </header>
- <div id="notice"></div>
- <div id="reward-pop" role="status" hidden></div>
  <div aria-hidden="true"><span class="letter-flight" id="flight-0" hidden>R</span><span class="letter-flight" id="flight-1" hidden>U</span><span class="letter-flight" id="flight-2" hidden>N</span><span class="letter-flight" id="flight-3" hidden>N</span><span class="letter-flight" id="flight-4" hidden>E</span><span class="letter-flight" id="flight-5" hidden>R</span></div>
  <div id="info"></div>
  <footer aria-label="Route progress">
@@ -1857,9 +1896,9 @@ function skyline(p,box,round,labels,variant,fixture,features=0){
  }
  const firstZ=-16-(variant%3)*2,firstY=9.25+(variant%2)*.5
  const secondZ=-42-(variant%4)
- if(features&2)beamCrossing(firstZ,firstY)
+ if(features&2)beamCrossing(firstZ,7.6)
  else bridge(firstZ,firstY,'A-'+(17+variant))
- if(features&4)panelCrossing(secondZ,10.6)
+ if(features&4)panelCrossing(secondZ,8.05)
  else bridge(secondZ,10.6,'B-'+(12+variant))
  if(variant%3!==1)bridge(-64+(variant%2)*2,9.8,'C-'+(7+variant))
 }
@@ -3541,68 +3580,73 @@ function createGameAudio(assets){
 
 ;
 // Coordinates use the grab bar as the origin so the rider and drone share a pivot.
-const dayDroneDuration=20,dayDroneGripOffset=1.54
+const dayDroneDuration=20,dayDroneGripOffset=1.96
 const dayDroneGrabTime=.38,dayDroneDropTime=.36
+const dayDroneHandSpacing=.29
 const dayDroneMeshes=new WeakMap(),dayDroneRigs=new WeakMap()
-
-function dayDroneFlightHeight(d,elapsed,obstacleHeight=0){
- return Math.max(3.12,obstacleHeight+.72)+.28*(.5+.5*Math.sin(d*.065))+
-  .17*Math.sin(elapsed*1.35)
-}
 
 function createDayDrone(T){
  let shared=dayDroneMeshes.get(T)
  if(!shared){
-  const positions=[],normals=[],colors=[]
+  const hullParts={positions:[],normals:[],colors:[]}
+  const lightParts={positions:[],normals:[],colors:[]}
   const point=new T.Vector3(),normal=new T.Vector3(),color=new T.Color()
-  function part(geometry,paint,x,y,z,sx,sy,sz,yaw=0){
+  function part(geometry,paint,x,y,z,sx,sy,sz,yaw=0,target=hullParts,pitch=0){
    const triangles=geometry.toNonIndexed()
-   triangles.scale(sx,sy,sz).rotateY(yaw).translate(x,y,z)
+   triangles.scale(sx,sy,sz).rotateX(pitch).rotateY(yaw).translate(x,y,z)
    color.setHex(paint)
    const p=triangles.getAttribute('position'),n=triangles.getAttribute('normal')
    for(let i=0;i<p.count;i++){
     point.fromBufferAttribute(p,i);normal.fromBufferAttribute(n,i)
-    positions.push(point.x,point.y,point.z);normals.push(normal.x,normal.y,normal.z)
-    colors.push(color.r,color.g,color.b)
+    target.positions.push(point.x,point.y,point.z);target.normals.push(normal.x,normal.y,normal.z)
+    target.colors.push(color.r,color.g,color.b)
    }
    triangles.dispose()
+  }
+  function meshGeometry({positions,normals,colors}){
+   const geometry=new T.BufferGeometry()
+   geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3))
+   geometry.setAttribute('normal',new T.Float32BufferAttribute(normals,3))
+   geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+   return geometry
   }
   const box=new T.BoxGeometry()
   const pod=new T.CylinderGeometry(.42,.55,.35,6)
   const guard=new T.TorusGeometry(.36,.044,3,8)
   guard.rotateX(Math.PI/2)
-  const navy=0x203749,mint=0x57f4ea,silver=0xd6e9e9,amber=0xffcb38
-  part(pod,silver,0,.49,0,1.52,1,1.66)
-  part(box,navy,0,.34,0,.79,.16,.68)
-  part(box,mint,0,.47,.47,.55,.087,.07)
-  part(box,amber,0,.68,.08,.23,.043,.48)
-  part(box,amber,0,0,0,.83,.082,.09)
-  for(const xSide of [-1,1])part(box,navy,xSide*.34,.16,0,.08,.34,.11)
+  const graphite=0x173629,green=0x21864a,lime=0x98ff39,amber=0xffcb38
+  part(pod,green,0,.77,-.27,.76,.5,.83)
+  part(box,graphite,0,.675,-.27,.395,.08,.34)
+  part(box,lime,0,.76,.088,.30,.043,.060,0,lightParts)
+  part(box,lime,0,.861,-.23,.12,.021,.24,0,lightParts)
+  part(box,amber,0,0,0,.98,.054,.072)
+  for(const xSide of [-1,1]){
+   part(box,graphite,xSide*.38,.372,-.128,.074,.78,.09,0,hullParts,-.33)
+   part(box,lime,xSide*.44,.027,0,.074,.022,.073,0,lightParts)
+  }
   const rotors=[]
   for(const xSide of [-1,1])for(const zSide of [-1,1]){
-   const x=xSide*.95,z=zSide*.53
-   part(box,silver,x*.6,.42,z*.54,.76,.14,.16,-xSide*zSide*.48)
-   part(guard,navy,x,.49,z,1,1,1)
-   part(pod,navy,x,.47,z,.36,.48,.36)
-   part(box,xSide>0?mint:amber,x,.5,z+zSide*.35,.19,.075,.088)
+   const x=xSide*.95,z=zSide*.53-.27
+   part(box,green,x*.6,.70,zSide*.286-.27,.76,.14,.16,-xSide*zSide*.48)
+   part(guard,graphite,x,.77,z,1,1,1)
+   part(pod,graphite,x,.75,z,.36,.48,.36)
+   part(box,lime,x,.78,z+zSide*.35,.19,.075,.088,0,lightParts)
    rotors.push({x,z,sign:xSide*zSide})
   }
   box.dispose();pod.dispose();guard.dispose()
-  const hull=new T.BufferGeometry()
-  hull.setAttribute('position',new T.Float32BufferAttribute(positions,3))
-  hull.setAttribute('normal',new T.Float32BufferAttribute(normals,3))
-  hull.setAttribute('color',new T.Float32BufferAttribute(colors,3))
   shared={
-   hull,paint:new T.MeshLambertMaterial({vertexColors:true,flatShading:true}),
+   hull:meshGeometry(hullParts),
+   paint:new T.MeshLambertMaterial({vertexColors:true,flatShading:true,emissive:0x123719,emissiveIntensity:.5}),
+   lights:meshGeometry(lightParts),lightPaint:new T.MeshBasicMaterial({vertexColors:true}),
    blade:new T.BoxGeometry(.61,.026,.067),
-   bladePaint:new T.MeshBasicMaterial({color:0x9fe5e6}),
+   bladePaint:new T.MeshBasicMaterial({color:0x9bd5a0}),
    rotors
   }
   dayDroneMeshes.set(T,shared)
  }
  const root=new T.Group(),body=new T.Group()
  root.add(body)
- body.add(new T.Mesh(shared.hull,shared.paint))
+ body.add(new T.Mesh(shared.hull,shared.paint),new T.Mesh(shared.lights,shared.lightPaint))
  const blades=new T.InstancedMesh(shared.blade,shared.bladePaint,shared.rotors.length*2)
  blades.instanceMatrix.setUsage(T.DynamicDrawUsage);blades.frustumCulled=false;body.add(blades)
  const matrix=new T.Matrix4()
@@ -3611,7 +3655,7 @@ function createDayDrone(T){
   for(let i=0;i<shared.rotors.length;i++){
    const {x,z,sign}=shared.rotors[i]
    for(let blade=0;blade<2;blade++){
-    matrix.makeRotationY(time*24*sign+i+blade*Math.PI/2).setPosition(x,.54,z)
+    matrix.makeRotationY(time*24*sign+i+blade*Math.PI/2).setPosition(x,.82,z)
     blades.setMatrixAt(i*2+blade,matrix)
    }
   }
@@ -3621,8 +3665,74 @@ function createDayDrone(T){
  return {root,update}
 }
 
+// Two engine ribbons fit in one transparent draw call. Record the exhaust in
+// track space so the history bends behind the drone with the runner's lanes.
+function createDayDroneTrail(T){
+ const capacity=20,interval=.044,lifetime=.72
+ const samples=new Float32Array(capacity*4)
+ const geometry=new T.BufferGeometry()
+ const positions=new T.BufferAttribute(new Float32Array(capacity*2*4*3),3).setUsage(T.DynamicDrawUsage)
+ const colors=new T.BufferAttribute(new Float32Array(positions.array.length),3).setUsage(T.DynamicDrawUsage)
+ const indices=[]
+ for(let ribbon=0;ribbon<4;ribbon++)for(let i=0;i<capacity-1;i++){
+  const a=(ribbon*capacity+i)*2
+  indices.push(a,a+1,a+2,a+1,a+3,a+2)
+ }
+ geometry.setAttribute('position',positions)
+ geometry.setAttribute('color',colors)
+ geometry.setIndex(indices)
+ const root=new T.Mesh(geometry,new T.MeshBasicMaterial({
+  vertexColors:true,transparent:true,opacity:.85,blending:T.AdditiveBlending,depthWrite:false,
+  side:T.DoubleSide,forceSinglePass:true
+ }))
+ root.frustumCulled=false
+ const edge=new T.Color(0x24ff3b),core=new T.Color(0xc4ff74)
+ let head=0,count=0,lastAge=-Infinity,lastSample=-Infinity
+ function clear(){
+  count=0;lastAge=lastSample=-Infinity
+  root.visible=false
+ }
+ function update(distance,age,grip,emitting){
+  if(age<lastAge)clear()
+  lastAge=age
+  if(emitting&&age-lastSample>=interval){
+   head=(head+capacity-1)%capacity
+   const sample=head*4
+   samples[sample]=grip.x
+   samples[sample+1]=grip.y
+   samples[sample+2]=grip.z-distance
+   samples[sample+3]=age
+   lastSample=age;count=Math.min(capacity,count+1)
+  }
+  while(count&&age-samples[((head+count-1)%capacity)*4+3]>lifetime)count--
+  root.visible=count+(emitting?1:0)>=2
+  if(!root.visible)return
+  // The head is a live point rather than a sample so the ribbon stays attached.
+  for(let ribbon=0;ribbon<4;ribbon++){
+   const side=ribbon<2?-1:1,thin=ribbon%2!==0,color=thin?core:edge
+   for(let i=0;i<capacity;i++){
+    const live=emitting&&i===0
+    const j=i-(emitting?1:0),sample=((head+Math.min(count-1,Math.max(0,j)))%capacity)*4
+    const fade=live?1:j<count?Math.max(0,1-(age-samples[sample+3])/lifetime):0
+    const x=(live?grip.x:samples[sample])+side*.82
+    const y=(live?grip.y:samples[sample+1])+.73+(thin?.009:0)
+    const z=(live?grip.z:samples[sample+2]+distance)+.30
+    const width=(thin?.046:.16)*fade,brightness=fade*fade*(thin?.9:.47)
+    const v=(ribbon*capacity+i)*2
+    positions.setXYZ(v,x-width,y,z);positions.setXYZ(v+1,x+width,y,z)
+    colors.setXYZ(v,color.r*brightness,color.g*brightness,color.b*brightness)
+    colors.setXYZ(v+1,color.r*brightness,color.g*brightness,color.b*brightness)
+   }
+  }
+  positions.needsUpdate=colors.needsUpdate=true
+ }
+ clear()
+ return {root,update,clear}
+}
+
 // Keep the animated hands on the grab bar across rigs with different arm lengths.
 function fitDayDroneGrip(T,hero,grip,bank,weight){
+ if(weight<=0)return
  let rig=dayDroneRigs.get(hero)
  if(!rig){
   const find=name=>{
@@ -3638,6 +3748,33 @@ function fitDayDroneGrip(T,hero,grip,bank,weight){
   dayDroneRigs.set(hero,rig)
  }
  const {shoulder,elbow,wrist,target,direction,pole,bend,from,to,delta,rotation,inverse}=rig
+ const gripCos=Math.cos(bank),gripSin=Math.sin(bank)
+ function wristTarget(side){
+  const offset=side*dayDroneHandSpacing
+  target.set(grip.x+offset*gripCos,grip.y+offset*gripSin,grip.z-.06)
+ }
+ // Hang around the bar's pivot, with both forearms nearly extended. These
+ // visual offsets account for proportions without moving the collision body.
+ const actor=hero.pose?.actor
+ if(actor&&rig.arms.length===2){
+  let averageX=0,averageY=0
+  for(const arm of rig.arms){
+   arm.upper.getWorldPosition(shoulder);arm.elbow.getWorldPosition(elbow);arm.hand.getWorldPosition(wrist)
+   arm.shoulderX=shoulder.x;arm.shoulderY=shoulder.y;arm.shoulderZ=shoulder.z
+   arm.reach=.96*(elbow.distanceTo(shoulder)+wrist.distanceTo(elbow))
+   averageX+=shoulder.x*.5;averageY+=shoulder.y*.5
+  }
+  const horizontalOffset=Math.max(-.25,Math.min(.25,grip.x+(grip.y-averageY)*gripSin-averageX))*weight
+  let verticalOffset=0
+  for(const arm of rig.arms){
+   wristTarget(arm.side)
+   const dx=target.x-arm.shoulderX-horizontalOffset,dz=target.z-arm.shoulderZ
+   verticalOffset+=target.y-arm.shoulderY-Math.sqrt(Math.max(0,arm.reach*arm.reach-dx*dx-dz*dz))
+  }
+  actor.position.x+=horizontalOffset
+  actor.position.y+=Math.max(-.13,Math.min(.18,verticalOffset*.5))*weight
+  actor.updateMatrixWorld(true)
+ }
  function aim(bone,child,origin,destination){
   child.getWorldPosition(from).sub(origin).normalize()
   to.copy(destination).sub(origin).normalize()
@@ -3651,13 +3788,12 @@ function fitDayDroneGrip(T,hero,grip,bank,weight){
   arm.upper.getWorldPosition(shoulder);arm.elbow.getWorldPosition(elbow);arm.hand.getWorldPosition(wrist)
   const upper=elbow.distanceTo(shoulder),lower=wrist.distanceTo(elbow)
   if(upper<.001||lower<.001)continue
-  const handGap=arm.side*.235
-  target.set(grip.x+handGap*Math.cos(bank),grip.y+handGap*Math.sin(bank),grip.z-.02)
+  wristTarget(arm.side)
   target.lerp(wrist,1-weight)
   direction.copy(target).sub(shoulder)
   const reach=Math.min(upper+lower-.002,Math.max(Math.abs(upper-lower)+.002,direction.length()))
   direction.normalize()
-  pole.set(arm.side*.75,0,.65).addScaledVector(direction,-pole.dot(direction)).normalize()
+  pole.set(arm.side*.75,-.24,-.30).addScaledVector(direction,-pole.dot(direction)).normalize()
   const along=(upper*upper-lower*lower+reach*reach)/(2*reach)
   bend.copy(shoulder).addScaledVector(direction,along)
    .addScaledVector(pole,Math.sqrt(Math.max(0,upper*upper-along*along)))
@@ -4248,8 +4384,8 @@ function street(k){
  return {root,items,lane,exit,k,populate,p,star}
 }
 const tracks=[0,1,2].map(street)
-const dayDrone=createDayDrone(T)
-scene.add(dayDrone.root);dayDrone.root.visible=false
+const dayDrone=createDayDrone(T),dayDroneTrail=createDayDroneTrail(T)
+scene.add(dayDrone.root,dayDroneTrail.root);dayDrone.root.visible=false
 const droneCatchPosition=new T.Vector3()
 let droneRide=0,droneRelease=-Infinity,droneReleaseX=0,droneReleaseY=0,droneReleaseBank=0
 const heroes=[
@@ -4410,6 +4546,7 @@ shadow.rotation.y=-.63
 shadow.material=new T.MeshBasicMaterial({color:0x233a59,transparent:true,opacity:.57,depthWrite:false})
 let mode,d,x,y,v,lane,speed,score,count,slow,msg,camY,age,puddleX=0,puddleZ=0
 let coins,rawCoins,starCoinMark,lastStarSpawn,nextCoinMilestone,magnet,multiplier,multiplierTime,rewardTime,rewardDuration,rewardPriority
+let rewardTimer,rewardTimerText
 function obstacleApproach(type,dz){
  // Keep moving props crossing the same track row that the route reserves for them.
  if(type===9)return Math.max(-2,Math.min(5,-dz*.32))
@@ -4425,9 +4562,12 @@ function pickupTint(item){
 function place(t,n){
  const variedDay=mapIndex===0&&runOpening>0
  const historySlot=n%sceneryLimit
- const variant=variedDay?choose(dayStreetFeatures.map((_,i)=>i).filter(i=>
+ const available=variedDay?dayStreetFeatures.map((_,i)=>i).filter(i=>
   i!==dayStreetHistory[historySlot]&&(!dayStreetCache.has(i)||!tracks.some(track=>track.scenery===dayStreetCache.get(i)))
- )):n+runOpening
+ ):null
+ const bridge=n===0?2:n===1?4:0
+ const matchingBridge=bridge&&available?.filter(i=>dayStreetFeatures[i]&bridge)
+ const variant=variedDay?choose(matchingBridge?.length?matchingBridge:available):n+runOpening
  if(variedDay)dayStreetHistory[historySlot]=variant
  const scenery=sceneryFor(variant,mapIndex,variedDay)
  if(t.scenery!==scenery){
@@ -4685,10 +4825,13 @@ function finishNitro(){
  clearLetters()
  refreshRouteLetters()
 }
-function celebrate(text,kind,priority,duration){
+function celebrate(text,kind,priority,duration,mark='',timer){
  if(rewardTime>0&&priority<rewardPriority)return
  const banner=$('reward-pop')
  banner.textContent=text;banner.className=kind
+ rewardTimer=timer;rewardTimerText=timer?secondsLeft(timer()):''
+ banner.setAttribute?.('data-mark',mark)
+ banner.setAttribute?.('data-timer',rewardTimerText)
  rewardPriority=priority;rewardTime=rewardDuration=duration
 }
 function awardCoin(o,dz){
@@ -4731,7 +4874,7 @@ function reset(startMode='start',opening){
  if(slide>0)gameAudio.stop('08_slide')
  showGo=startMode!=='run'
  boost=boostType=nitro=showcaseTime=safeTime=0
- droneRide=0;droneRelease=-Infinity;dayDrone.root.visible=false
+ droneRide=0;droneRelease=-Infinity;dayDrone.root.visible=false;dayDroneTrail.clear()
  lives=1
  coins=rawCoins=starCoinMark=magnet=multiplierTime=rewardTime=rewardPriority=0
  multiplier=1;lastStarSpawn=-Infinity;nextCoinMilestone=1000
@@ -4753,6 +4896,10 @@ function reset(startMode='start',opening){
  if(Math.random()<.5)tracks.push(tracks.splice(1,1)[0])
  gateCursor=vanCursor=0
  dayStreetHistory.length=0
+ if(mapIndex===0&&runOpening>0)for(const track of tracks){
+  if(track.scenery)track.root.remove(track.scenery)
+  track.scenery=null
+ }
  tracks.forEach(place)
  refreshRouteLetters()
  panel(startMode==='countdown'?'intro':startMode)
@@ -4843,6 +4990,24 @@ function releaseDayDrone(){
  v=2.4
  chase.recover(d,age)
 }
+function guideDayDrone(dt,px){
+ const hover=.16
+ const surface=ground(d,px)
+ let target=Math.max(surface,ground(d+4,px),ground(d+5,lane*2))+hover
+ let clearance=surface+hover
+ for(const track of tracks)for(const item of track.items){
+  if(item.type===undefined||item.type===7||item.hit)continue
+  const dz=d-track.n*L-item.d
+  const ahead=obstacleApproach(item.type,dz)-dz
+  if(ahead< -item.depth-1||ahead>item.depth+7)continue
+  const roof=item.height+.22
+  if(Math.abs(item.l*2-lane*2)<.8){
+   target=Math.max(target,hover+(roof-hover)*smooth(clamp01((item.depth+7-ahead)/5)))
+  }
+  if(Math.abs(item.l*2-px)<=item.width+.14&&Math.abs(ahead)<=item.depth+.30)clearance=Math.max(clearance,roof)
+ }
+ y=Math.max(clearance,y+(target-y)*(1-Math.exp(-dt*(target>y?15:10))))
+}
 // Keep the distance profile for jump arcs. Only the time spent in flight changes.
 const cruise=(pos,points)=>Math.min(16,pace(pos)+.25*Math.floor(points/100))
 function tick(dt){
@@ -4883,48 +5048,41 @@ function tick(dt){
  updateStars()
  const nx=moveAcross(dt,tempo)
  lean+=(turn-lean)*(1-Math.exp(-dt*20))
- if(droneRide>0){
-  x=nx;recordTrail()
-  const track=current(d)
-  let clearance=H
-  for(const item of track.items){
-   if(item.type!==undefined&&item.l===lane&&Math.abs(track.n*L+item.d-d)<15)clearance=Math.max(clearance,item.height)
-  }
-  const targetHeight=dayDroneFlightHeight(d,dayDroneDuration-droneRide,clearance)
-  y+=(targetHeight-y)*(1-Math.exp(-dt*6))
-  v=0;pressure=0;safeTime=Math.max(safeTime,.18)
+ const riding=droneRide>0
+ let floor
+ if(riding){
+  x=nx;guideDayDrone(dt,x);recordTrail()
+  v=0;pressure=0
   droneRide=Math.max(0,droneRide-dt)
   if(droneRide<1e-8)releaseDayDrone()
-  return
- }
- if(ground(d,nx)>y+.14){
-  if(safeTime>0)lane=Math.round(x/2)
-  else{
-   const roof=current(d).plan.roof,edge=roof?.secondStart??40
-   fail(Math.abs(d%L-edge)<=1?'roof':'impact');return
+ }else{
+  if(ground(d,nx)>y+.14){
+   if(safeTime>0)lane=Math.round(x/2)
+   else{
+    const roof=current(d).plan.roof,edge=roof?.secondStart??40
+    fail(Math.abs(d%L-edge)<=1?'roof':'impact');return
+   }
+  }else x=nx
+  recordTrail();v-=gravity*flightDt;y+=v*flightDt
+  floor=ground(d,x)
+  if(y<=floor){
+   if(wasAirborne&&v<-2.7){
+    landingTime=landingDuration;landingStrength=clamp01((-v-2.7)/6)
+    powerParticles.emit('land',x,floor+.09,.15,age,d)
+    gameAudio.play('07_landing',{volume:.58+landingStrength*.39})
+   }
+   y=floor;v=0
+   if(slide>0&&age>=nextSlideDust){
+    powerParticles.emit('dust',x,floor+.055,.32,age,d)
+    nextSlideDust=age+.07
+   }
   }
+  catchDayDrone()
  }
- if(ground(d,nx)<=y+.14)x=nx
- recordTrail();v-=gravity*flightDt;y+=v*flightDt
- const floor=ground(d,x)
- if(y<=floor){
-  if(wasAirborne&&v<-2.7){
-   landingTime=landingDuration;landingStrength=clamp01((-v-2.7)/6)
-   powerParticles.emit('land',x,floor+.09,.15,age,d)
-   gameAudio.play('07_landing',{volume:.58+landingStrength*.39})
-  }
-  y=floor;v=0
-  if(slide>0&&age>=nextSlideDust){
-   powerParticles.emit('dust',x,floor+.055,.32,age,d)
-   nextSlideDust=age+.07
-  }
- }
- catchDayDrone()
- if(droneRide>0)return
  const footstep=Math.floor(d/2.075)
  if(footstep!==lastFootstep){
   lastFootstep=footstep
-  if(y<=floor&&slide<=0&&landingTime===0)gameAudio.play(footstepAudio[footstep%footstepAudio.length],{volume:.59})
+  if(!riding&&droneRide===0&&y<=floor&&slide<=0&&landingTime===0)gameAudio.play(footstepAudio[footstep%footstepAudio.length],{volume:.59})
  }
  let routeLettersChanged=false
  for(const t of tracks){
@@ -4953,7 +5111,7 @@ function tick(dt){
  if(!attracted&&!inReach)continue
  if(o.type!==undefined){
  if(o.type===8&&slide>0&&y<.15&&!safeTime)o.slideContact=true
- if(safeTime>0||(o.type===8?(slide>0&&y<.15):y>o.height))continue
+ if(riding||droneRide>0||safeTime>0||(o.type===8?(slide>0&&y<.15):y>o.height))continue
  if(o.type===7&&night){
   puddleX=o.l*2;puddleZ=dz;fail('puddle');return
  }
@@ -4962,8 +5120,10 @@ function tick(dt){
  boost=0;pressure=1;shake=.16;speed=4.2;slow=.5;o.time=age;o.impactZ=o.a.position.z
  gameAudio.play('26_light_collision_chase');note('CHASE · NEXT HIT = CAUGHT')
  }else{
- const touched=inReach&&Math.abs(y-o.y)<=(o.arc?.72:1.1)&&(!o.arc||v!==0&&y>ground(d,x)+.04)
- if(!attracted&&!touched)continue
+ const touched=inReach&&Math.abs(y-o.y)<=(o.arc?.72:1.1)&&(!o.arc||v!==0&&y>ground(d,x)+.04||riding)
+ // While the drone makes a short dodge, pickups on its chosen tier remain reachable.
+ const rideCoin=riding&&inReach&&o.value>0&&!o.arc&&Math.abs(ground(t.n*L+o.d,o.l*2)-o.y)<.8
+ if(!attracted&&!touched&&!rideCoin)continue
  if(o.life){
   if(lives<lifeCap){
    lives++;starCoinMark=rawCoins;gameAudio.play('14_star');celebrate('★ EXTRA STAR','star',2,1.65)
@@ -4973,18 +5133,20 @@ function tick(dt){
  if(o.reward){
   if(o.reward==='magnet'){
    magnet=magnetDuration;gameAudio.play('20_magnet_on');syncSoundLoops()
-   celebrate('COIN MAGNET · '+secondsLeft(magnet),'magnet',1,1.3)
+   celebrate('COIN PULL','magnet',3,1.45,'MAGNET',()=>magnet)
   }
   else if(o.reward>=multiplier){
    multiplier=o.reward;multiplierTime=multiplierDuration[multiplier]
    gameAudio.play(multiplier===5?'19_multiplier_x5':'18_multiplier_x2')
-   celebrate('×'+multiplier+' COIN RUSH · '+secondsLeft(multiplierTime),multiplier===5?'rare':'multiply',1,1.3)
+   celebrate('COIN RUSH',multiplier===5?'rare':'multiply',3,1.45,'×'+multiplier,()=>multiplierTime)
   }
   o.hit=true;o.a.visible=false;continue
  }
  if(o.energy){
   boost=boostType=o.energy;o.hit=true;o.a.visible=false
-  gameAudio.play(boostType===6?'17_energy_purple':'16_energy_blue');note('BOOST +25% · '+secondsLeft(boost));continue
+  gameAudio.play(boostType===6?'17_energy_purple':'16_energy_blue')
+  celebrate('ENERGY BOOST',boostType===6?'energy rare':'energy',3,1.45,'+25%',()=>boost)
+  continue
  }
  pulse=.11
  if(o.arc&&touched){
@@ -5089,6 +5251,7 @@ function draw(){
   else dayDrone.root.position.set(hover.plan.drone.lane*2,H+dayDroneGripOffset+.62+Math.sin(age*3)*.10,distance-hover.n*L-hover.plan.drone.at)
   dayDrone.update(age,droneRide>0?bank:released<1?droneReleaseBank*Math.exp(-released*7):0)
  }
+ dayDroneTrail.update(distance,age,dayDrone.root.position,mapIndex===0&&(droneRide>0||released<1))
  $('drone-time').hidden=droneRide<=0
  if(droneRide>0)$('drone-time').textContent='DRONE '+secondsLeft(droneRide)
  const orbit=clamp01(1-countdown/introLength)
@@ -5141,6 +5304,10 @@ function draw(){
  }
  rewardBanner.hidden=rewardTime<=0
  if(rewardTime>0){
+  if(rewardTimer){
+   const next=secondsLeft(rewardTimer())
+   if(next!==rewardTimerText){rewardTimerText=next;rewardBanner.setAttribute?.('data-timer',next)}
+  }
   rewardBanner.style.opacity=clamp01(rewardTime*4)
   const entrance=clamp01((rewardDuration-rewardTime)*4)
   rewardBanner.style.transform='scale('+(.91+.09*entrance+.16*Math.sin(entrance*Math.PI))+')'
