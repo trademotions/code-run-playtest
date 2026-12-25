@@ -878,9 +878,13 @@ if(['tgWebAppVersion','tgWebAppData','tgWebAppPlatform'].some(key=>launchParams.
  sdk.src='https://telegram.org/js/telegram-web-app.js'
  sdk.onload=()=>{
   telegramApp=window.Telegram?.WebApp
-  telegramApp?.expand()
-  if(telegramApp?.isVersionAtLeast('7.7'))telegramApp.disableVerticalSwipes()
-  if(!document.getElementById('game').inert)telegramApp?.ready()
+  if(!telegramApp)return
+  if(telegramApp.isVersionAtLeast('7.7'))telegramApp.disableVerticalSwipes()
+  if(telegramApp.isVersionAtLeast('8.0')&&typeof telegramApp.requestFullscreen==='function'){
+   telegramApp.onEvent('fullscreenFailed',()=>telegramApp.expand())
+   if(!telegramApp.isFullscreen)telegramApp.requestFullscreen()
+  }else telegramApp.expand()
+  if(!document.getElementById('game').inert)telegramApp.ready()
  }
  document.head.append(sdk)
 }
@@ -4040,7 +4044,10 @@ function resize(){
  pixelBuffer.setSize(width,rasterHeight)
  pixelPass.uniforms.sourceGrid.value.set(width,rasterHeight)
 }
-onresize=()=>{resize();draw()};resize()
+function redrawViewport(){resize();draw()}
+if(typeof ResizeObserver==='function')new ResizeObserver(redrawViewport).observe(main)
+else onresize=redrawViewport
+resize()
 scene.background=new T.Color(0x079ff0)
 scene.fog=new T.Fog(0xa6cce9,19,78)
 const skyLight=new T.HemisphereLight(0xf1f8ff,0x8097b6,1.25)
