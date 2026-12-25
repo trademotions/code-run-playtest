@@ -170,8 +170,9 @@ header{
  transform-origin:left center;
 }
 #score.pop{color:var(--lime);transform:scale(1.09)}
-.coin-total{display:flex;align-items:center;gap:4px;color:var(--lime);font:700 clamp(8px,2.4cqw,11px)/1 var(--mono)}
-.coin-total [aria-hidden]{font-size:.75em}
+.coin-total{display:flex;align-items:center;gap:4px;color:var(--lime)}
+.coin-total [aria-hidden]{font:700 clamp(6px,1.8cqw,8.25px)/1 var(--mono)}
+#coins{font:800 clamp(23px,7.8cqw,38px)/1 var(--menu);font-variant-numeric:tabular-nums}
 .hud-word{text-align:center}
 #nitro-panel{position:relative;isolation:isolate}
 #nitro-trigger{
@@ -180,7 +181,8 @@ header{
  z-index:1;
  pointer-events:auto;
  display:grid;
- place-content:center;
+ align-content:center;
+ grid-template-columns:minmax(0,1fr);
  gap:4px;
  padding:4px;
  border:1px solid var(--lime);
@@ -192,14 +194,15 @@ header{
  animation:nitro-ready .9s ease-in-out infinite alternate;
 }
 .nitro-prompt{
- display:flex;
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr)) minmax(max-content,4fr) repeat(2,minmax(0,1fr));
  align-items:center;
- justify-content:center;
- gap:2px;
+ justify-items:center;
+ gap:1px;
  color:var(--lime);
- font:800 clamp(10px,3.2cqw,14px)/1 var(--menu);
  white-space:nowrap;
 }
+.nitro-label{font:800 clamp(17px,6.3cqw,28px)/1 var(--menu);letter-spacing:0}
 .nitro-arrow{
  --arrow-pulse:2px;
  font-size:clamp(13px,4.7cqw,22px);
@@ -305,8 +308,12 @@ header{
  height:5px;
  background:repeating-linear-gradient(90deg,#263945 0 calc(12.5% - 2px),transparent calc(12.5% - 2px) 12.5%);
 }
-#alert,#progress{height:100%;transform-origin:left;transform:scaleX(0)}
-#alert{background:repeating-linear-gradient(90deg,var(--alert) 0 calc(12.5% - 2px),transparent calc(12.5% - 2px) 12.5%)}
+#progress{height:100%;transform-origin:left;transform:scaleX(0)}
+#alert{
+ height:100%;
+ clip-path:inset(0 100% 0 0);
+ background:repeating-linear-gradient(90deg,var(--alert) 0 calc(12.5% - 2px),transparent calc(12.5% - 2px) 12.5%);
+}
 footer{bottom:var(--bottom)}
 .route{
  padding:8px 10px 7px;
@@ -382,6 +389,8 @@ footer{bottom:var(--bottom)}
 #magnet-status{color:var(--cyan)}
 #multiplier-status{color:var(--lime)}
 #multiplier-status.rare{color:#dc9bff}
+.multiplier-readout{display:flex;align-items:center;gap:6px;white-space:nowrap}
+#multiplier-value{font:800 clamp(22px,6.6cqw,34px)/1 var(--display)}
 .effect-meter{
  height:3px;
  margin-top:3px;
@@ -819,7 +828,7 @@ main::after{
   <div id="nitro-panel" class="hud-chip hud-word">
    <span class="micro">Letters</span><span id="letters"><span id="letter-0">R</span><span id="letter-1">U</span><span id="letter-2">N</span><span id="letter-3">N</span><span id="letter-4">E</span><span id="letter-5">R</span></span>
    <button id="nitro-trigger" type="button" aria-label="Activate RUNNER nitro" hidden disabled>
-    <span>RUNNER</span><span class="nitro-prompt"><span class="nitro-arrow outer button-icon icon-arrow" aria-hidden="true"></span><span class="nitro-arrow button-icon icon-arrow" aria-hidden="true"></span>TAP HERE<span class="nitro-arrow button-icon icon-arrow left" aria-hidden="true"></span><span class="nitro-arrow outer button-icon icon-arrow left" aria-hidden="true"></span></span>
+    <span>RUNNER</span><span class="nitro-prompt"><span class="nitro-arrow outer button-icon icon-arrow" aria-hidden="true"></span><span class="nitro-arrow button-icon icon-arrow" aria-hidden="true"></span><strong class="nitro-label">TAP HERE</strong><span class="nitro-arrow button-icon icon-arrow left" aria-hidden="true"></span><span class="nitro-arrow outer button-icon icon-arrow left" aria-hidden="true"></span></span>
    </button>
    <span id="nitro-time" hidden></span><div id="nitro-meter" class="effect-meter" hidden><i id="nitro-fill"></i></div>
   </div>
@@ -831,7 +840,7 @@ main::after{
   <div id="power-status" hidden>
    <div id="drone-time" class="power-readout" hidden></div>
    <div id="magnet-status" class="power-readout" hidden><span id="magnet-time"></span><div class="effect-meter"><i id="magnet-fill"></i></div></div>
-   <div id="multiplier-status" class="power-readout" hidden><span id="multiplier-time"></span><div class="effect-meter"><i id="multiplier-fill"></i></div></div>
+   <div id="multiplier-status" class="power-readout" hidden><div class="multiplier-readout"><b id="multiplier-value"></b><span id="multiplier-time"></span></div><div class="effect-meter"><i id="multiplier-fill"></i></div></div>
   </div>
   <div id="notice"></div>
   <div id="reward-pop" role="status" hidden></div>
@@ -4391,6 +4400,9 @@ function street(k){
 }
 const tracks=[0,1,2].map(street)
 const dayDrone=createDayDrone(T),dayDroneTrail=createDayDroneTrail(T)
+const droneBeacon=halo(dayDrone.root,0x29ffe5,2.5,.30)
+droneBeacon.visible=false
+droneBeacon.material=droneBeacon.material.clone()
 scene.add(dayDrone.root,dayDroneTrail.root);dayDrone.root.visible=false
 const droneCatchPosition=new T.Vector3()
 let droneRide=0,droneRelease=-Infinity,droneReleaseX=0,droneReleaseY=0,droneReleaseBank=0
@@ -5263,6 +5275,12 @@ function draw(){
   :droneState==='droneDrop' ? .25+.37*clamp01(released/dayDroneDropTime):0
  pose({x,y,v,d:distance,slide:Math.min(1,slide*12),slideLeft:slide,landing,slow,lean,turn,dodge:true,grounded,failure:poseFailure,f,age,dt,droneState,droneTime,droneBank:bank})
  dayDrone.root.visible=mapIndex===0&&(droneRide>0||released<1||Boolean(hover))
+ droneBeacon.visible=dayDrone.root.visible&&droneRide===0&&released>=1
+ if(droneBeacon.visible){
+  const pulse=.5+.5*Math.sin(age*Math.PI*2*1.35)
+  droneBeacon.scale.set(2.1+pulse*1.35,1.5+pulse*.85,1)
+  droneBeacon.material.opacity=.52+pulse*.48
+ }
  if(dayDrone.root.visible){
   if(droneRide>0){
    const latch=smooth(clamp01(rideElapsed/.21))
@@ -5312,7 +5330,7 @@ function draw(){
   rain.update(age,distance,camY,failure==='puddle'?elapsed:Infinity,puddleX,puddleZ)
  }
  if(net)netArt.update(distance)
- $('alert').style.transform='scaleX('+pressure+')'
+ $('alert').style.clipPath='inset(0 '+(8-Math.ceil(clamp01(pressure)*8))*12.5+'% 0 0)'
  animateCoins()
  $('score').className=pulse>0?'pop':''
  $('score').textContent=String(score)
@@ -5327,7 +5345,8 @@ function draw(){
  }
  if(multiplierTime>0){
   multiplierHud.className='power-readout'+(multiplier===5?' rare':'')
-  $('multiplier-time').textContent='×'+multiplier+' COINS '+secondsLeft(multiplierTime)
+  $('multiplier-value').textContent='×'+multiplier
+  $('multiplier-time').textContent=secondsLeft(multiplierTime)
   $('multiplier-fill').style.transform='scaleX('+clamp01(multiplierTime/multiplierDuration[multiplier])+')'
  }
  rewardBanner.hidden=rewardTime<=0
