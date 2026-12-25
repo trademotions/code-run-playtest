@@ -3,8 +3,184 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="code-run-analytics" content="">
+<meta name="code-run-analytics-policy" content="">
 <meta name="code-run-supabase" content="https://ynpxvwvejaihyciqkujp.supabase.co">
 <title>CODE RUN</title>
+<script>
+const russianText={
+ 'loading city':'Загрузка города',
+ 'could not load city':'Не удалось загрузить город',
+ 'language':'Язык',
+ 'game language':'Язык игры',
+ 'run status':'Состояние забега',
+ 'activate runner nitro':'Активировать нитро RUNNER',
+ 'pause':'Пауза',
+ 'speed':'Скорость',
+ 'continue stars':'Звёзды для продолжения',
+ 'pursuit pressure':'Давление погони',
+ 'route progress':'Прогресс маршрута',
+ 'letters':'Буквы',
+ 'tap here':'Жми!',
+ 'pursuit':'Погоня',
+ 'city run':'Забег',
+ 'total coins':'Всего монет',
+ 'runner':'Бегун',
+ 'choose runner':'Выбрать бегуна',
+ 'previous runner':'Предыдущий бегун',
+ 'next runner':'Следующий бегун',
+ 'choose level':'Выбрать карту',
+ 'previous level':'Предыдущая карта',
+ 'next level':'Следующая карта',
+ 'start run':'Начать забег',
+ 'select level':'Выбрать карту',
+ 'restart':'Заново',
+ 'main menu':'Главное меню',
+ 'leaderboards':'Таблица лидеров',
+ 'global top 10':'Общий топ-10',
+ 'swipe or arrow keys':'Свайпы или стрелки',
+ 'back':'Назад',
+ 'refresh':'Обновить',
+ 'run paused':'Пауза',
+ 'resume':'Продолжить',
+ 'second chance':'Второй шанс',
+ 'continue · 1 star':'Продолжить · 1 звезда',
+ 'run interrupted':'Забег прерван',
+ 'run results':'Итоги забега',
+ 'game over':'Забег окончен',
+ 'build':'Версия',
+ 'music':'Музыка',
+ 'made by':'Автор',
+ 'analytics':'Аналитика',
+ 'on':'Вкл',
+ 'off':'Выкл',
+ 'endless city':'Бесконечный город',
+ 'night circuit':'Ночной маршрут',
+ 'day · clear · manholes':'День · Ясно · Люки',
+ 'night · rain · puddles':'Ночь · Дождь · Лужи',
+ 'cyberspace · grid · manholes':'Киберпространство · Сетка · Люки',
+ 'score 3,000 in one run':'Набери 3 000 очков за забег',
+ 'score 5,000 and complete the neo checklist':'Набери 5 000 очков и выполни задания NEO',
+ 'select an unlocked runner':'Выбери доступного бегуна',
+ 'collect {count} stars in one run':'Собери {count} звёзд за забег',
+ 'survive 10 minutes in one run':'Продержись 10 минут за забег',
+ 'single-run score':'Очки за один забег',
+ 'neo checklist':'Задания NEO',
+ 'runner unlocks':'Открытие бегунов',
+ 'pinky · stars':'Pinky · звёзды',
+ 'quacker · time':'Quacker · время',
+ 'blue energy':'Синий энергетик',
+ 'purple energy':'Фиолетовый энергетик',
+ 'coin magnet':'Магнит для монет',
+ '×2 multiplier':'Множитель ×2',
+ '×5 multiplier':'Множитель ×5',
+ 'complete runner':'Собрать RUNNER',
+ 'ride a drone':'Прокатиться на дроне',
+ 'collect stars':'Собрать звёзды',
+ 'perform slides':'Сделать подкаты',
+ 'runner unlocked':'Бегун открыт',
+ 'level unlocked':'Карта открыта',
+ 'challenge cleared':'Задание выполнено',
+ 'player':'Игрок',
+ 'map':'Карта',
+ 'score':'Очки',
+ 'coins':'Монеты',
+ 'distance':'Дистанция',
+ 'time':'Время',
+ 'run rating':'Ранг забега',
+ 'rank':'ранг',
+ 'points':'очков',
+ '{count} points':'{count} очков',
+ 'last 5 runs':'Последние 5 забегов',
+ 'player name':'Имя игрока',
+ 'your name':'Твоё имя',
+ 'save score':'Сохранить результат',
+ 'reopen code run from telegram to save your score.':'Открой CODE RUN заново в Telegram, чтобы сохранить результат.',
+ 'this run could not be accepted.':'Не удалось принять результат забега.',
+ 'please wait a moment before trying again.':'Подожди немного и попробуй снова.',
+ 'leaderboard unavailable. try again.':'Таблица лидеров недоступна. Попробуй снова.',
+ 'leaderboard setup is pending.':'Таблица лидеров ещё подключается.',
+ 'loading scores…':'Загрузка результатов…',
+ 'no scores yet. be the first.':'Результатов пока нет. Стань первым!',
+ 'could not load scores. try again.':'Не удалось загрузить результаты. Попробуй снова.',
+ 'open in telegram to submit a score.':'Открой игру в Telegram, чтобы отправить результат.',
+ 'enter a player name with 2–20 characters.':'Имя игрока должно содержать от 2 до 20 символов.',
+ 'saving…':'Сохранение…',
+ 'could not save your score. try again.':'Не удалось сохранить результат. Попробуй снова.',
+ 'best score saved.':'Рекорд сохранён.',
+ 'your earlier best score still stands.':'Твой предыдущий рекорд выше или равен этому результату.',
+ 'caught':'Пойман',
+ 'fell into a manhole':'Падение в люк',
+ 'wiped out in a puddle':'Падение на луже',
+ 'hit a gate':'Удар об ограждение',
+ 'fell off the roof':'Падение с крыши',
+ 'collision':'Столкновение',
+ 'nitro':'Нитро',
+ '{count} coins':'{count} монет',
+ 'drone ride':'Полёт на дроне',
+ 'drone':'Дрон',
+ 'chase · next hit = caught':'Погоня · Следующий удар — поимка',
+ '★ extra star':'★ Дополнительная звезда',
+ 'coin pull':'Притяжение монет',
+ 'magnet':'Магнит',
+ 'coin rush':'Монетный бонус',
+ 'energy boost':'Ускорение',
+ 'perfect arc · +25':'Идеальная дуга · +25',
+ 'runner +100 · nitro ready':'RUNNER +100 · Нитро готово',
+ 'speed up ↑':'Скорость выше ↑',
+ 'go!':'Старт!',
+ 'food district':'Гастроквартал',
+ 'workshops':'Мастерские',
+ 'market':'Рынок',
+ 'residential':'Жилой квартал',
+ 'service alley':'Служебный переулок',
+ 'overpass':'Эстакада',
+ 'truss bridge':'Стальной мост',
+ 'ad bridge':'Рекламный мост',
+ 'sampling frames…':'Замер кадров…',
+ 'frame':'Кадр',
+ 'draws':'отрисовок',
+ 'tris':'треугольников',
+ 'km/h':'км/ч',
+ 'm':'м',
+ 's':'с'
+}
+
+const gameLanguageKey='code-run-language'
+let gameLanguage='en'
+try{
+ if(globalThis.localStorage?.getItem(gameLanguageKey)==='ru')gameLanguage='ru'
+}catch{}
+
+function tr(english,values={}){
+ const label=String(english)
+ const key=label.toLowerCase()
+ let text=gameLanguage==='ru'&&Object.hasOwn(russianText,key)?russianText[key]:label
+ const casing=label.replace(/\{\w+\}/g,'')
+ if(gameLanguage==='ru'&&text!==label&&casing===casing.toUpperCase()&&casing!==casing.toLowerCase()){
+  text=text.replace(/(\{\w+\})|[^{}]+/g,(part,placeholder)=>placeholder??part.toUpperCase())
+ }
+ return text.replace(/\{(\w+)\}/g,(token,key)=>Object.hasOwn(values,key)?values[key]:token)
+}
+function applyGameLanguage(){
+ if(typeof document==='undefined')return
+ document.documentElement?.setAttribute?.('lang',gameLanguage)
+ for(const node of document.querySelectorAll?.('[data-i18n]')??[]){
+  node.textContent=tr(node.getAttribute('data-i18n'))
+ }
+ for(const node of document.querySelectorAll?.('[data-i18n-aria]')??[]){
+  node.setAttribute('aria-label',tr(node.getAttribute('data-i18n-aria')))
+ }
+}
+function setGameLanguage(language){
+ if(language!=='en'&&language!=='ru')return
+ gameLanguage=language
+ try{globalThis.localStorage?.setItem(gameLanguageKey,language)}catch{}
+ applyGameLanguage()
+}
+applyGameLanguage()
+
+</script>
 <style>
 @font-face{
  font-family:Oxanium;
@@ -30,6 +206,9 @@
  --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
  --display:Oxanium,"Helvetica Neue",Arial,sans-serif;
  --menu:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;
+}
+:root[lang="ru"]{
+ --menu:"Roboto Condensed","Arial Narrow",Arial,sans-serif;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -618,6 +797,31 @@ main:not(.run) :is(#reward-pop,#notice,#magnet-edge){display:none}
  background:repeating-linear-gradient(135deg,var(--lime) 0 3px,transparent 3px 6px);
  animation:effect-steps .85s linear infinite;
 }
+.brand-lockup:has(.language-selector){padding-top:4px}
+.brand-lockup:has(.language-selector)::before{left:2px;right:auto;top:15px}
+.language-selector{
+ display:flex;
+ justify-content:flex-end;
+ gap:2px;
+ margin-bottom:6px;
+}
+#info .language-selector button{
+ justify-content:center;
+ min-width:40px;
+ min-height:34px;
+ padding:4px 8px;
+ --bevel:4px;
+ font:700 11px/1 var(--mono);
+}
+#info .language-selector button[aria-pressed="true"]{
+ border-color:var(--lime);
+ color:var(--lime);
+ background:#25214b;
+}
+@media (max-width:380px){
+ :root[lang="ru"] #info .menu-link-row>button{font-size:clamp(10px,3.35cqw,14px)}
+ :root[lang="ru"] #info .main-menu-card>.menu-controls{font-size:clamp(9px,2.4cqw,11px)}
+}
 .brand{
  margin:0;
  line-height:0;
@@ -1204,7 +1408,7 @@ main::after{
 <div id="startup" role="status" aria-live="polite">
  <div class="startup-shell">
   <span class="startup-mark">CODE <b>RUN</b></span>
-  <p id="startup-caption" class="startup-caption">LOADING CITY</p>
+  <p id="startup-caption" class="startup-caption" data-i18n="LOADING CITY">LOADING CITY</p>
   <div class="startup-rail" aria-hidden="true"><i></i></div>
  </div>
 </div>
@@ -1231,22 +1435,22 @@ main::after{
 <main id="game" inert aria-busy="true">
  <div id="magnet-edge" aria-hidden="true" hidden></div>
  <div id="countdown" hidden></div>
- <header aria-label="Run status">
+ <header aria-label="Run status" data-i18n-aria="Run status">
   <div class="hud-chip hud-score">
-   <div class="hud-stat"><span class="micro">Score</span><span id="score"></span></div>
-   <div class="hud-stat"><span class="micro">Coins</span><span id="coins"></span></div>
+   <div class="hud-stat"><span class="micro" data-i18n="Score">Score</span><span id="score"></span></div>
+   <div class="hud-stat"><span class="micro" data-i18n="Coins">Coins</span><span id="coins"></span></div>
   </div>
   <div id="nitro-panel" class="hud-chip hud-word">
-   <span class="micro">Letters</span><span id="letters"><span id="letter-0">R</span><span id="letter-1">U</span><span id="letter-2">N</span><span id="letter-3">N</span><span id="letter-4">E</span><span id="letter-5">R</span></span>
-   <button id="nitro-trigger" type="button" aria-label="Activate RUNNER nitro" hidden disabled>
-    <span>RUNNER</span><span class="nitro-prompt"><span class="nitro-arrow outer button-icon icon-arrow" aria-hidden="true"></span><span class="nitro-arrow button-icon icon-arrow" aria-hidden="true"></span><strong class="nitro-label">TAP HERE</strong><span class="nitro-arrow button-icon icon-arrow left" aria-hidden="true"></span><span class="nitro-arrow outer button-icon icon-arrow left" aria-hidden="true"></span></span>
+   <span class="micro" data-i18n="Letters">Letters</span><span id="letters"><span id="letter-0">R</span><span id="letter-1">U</span><span id="letter-2">N</span><span id="letter-3">N</span><span id="letter-4">E</span><span id="letter-5">R</span></span>
+   <button id="nitro-trigger" type="button" aria-label="Activate RUNNER nitro" data-i18n-aria="Activate RUNNER nitro" hidden disabled>
+    <span>RUNNER</span><span class="nitro-prompt"><span class="nitro-arrow outer button-icon icon-arrow" aria-hidden="true"></span><span class="nitro-arrow button-icon icon-arrow" aria-hidden="true"></span><strong class="nitro-label" data-i18n="TAP HERE">TAP HERE</strong><span class="nitro-arrow button-icon icon-arrow left" aria-hidden="true"></span><span class="nitro-arrow outer button-icon icon-arrow left" aria-hidden="true"></span></span>
    </button>
    <span id="nitro-time" hidden></span><div id="nitro-meter" class="effect-meter" hidden><i id="nitro-fill"></i></div>
   </div>
-  <button id="pause" type="button" aria-label="Pause"><span class="button-icon icon-pause" aria-hidden="true"></span></button>
-  <div id="speed"><span id="speed-value" aria-label="Speed"></span><span id="boost-time" class="boost-time" hidden></span><span id="lives" aria-label="Continue stars"><span id="lives-full"></span><span id="lives-empty"></span></span><span id="boost-meter" class="effect-meter" hidden><i id="boost-fill"></i></span></div>
-  <div id="danger" role="group" aria-label="Pursuit pressure">
-   <span class="micro">Pursuit</span><div class="pursuit-track"><div id="alert"></div></div>
+  <button id="pause" type="button" aria-label="Pause" data-i18n-aria="Pause"><span class="button-icon icon-pause" aria-hidden="true"></span></button>
+  <div id="speed"><span id="speed-value" aria-label="Speed" data-i18n-aria="Speed"></span><span id="boost-time" class="boost-time" hidden></span><span id="lives" aria-label="Continue stars" data-i18n-aria="Continue stars"><span id="lives-full"></span><span id="lives-empty"></span></span><span id="boost-meter" class="effect-meter" hidden><i id="boost-fill"></i></span></div>
+  <div id="danger" role="group" aria-label="Pursuit pressure" data-i18n-aria="Pursuit pressure">
+   <span class="micro" data-i18n="Pursuit">Pursuit</span><div class="pursuit-track"><div id="alert"></div></div>
   </div>
   <div id="power-status" hidden>
    <div id="drone-time" class="power-readout" hidden></div>
@@ -1258,7 +1462,7 @@ main::after{
  </header>
  <div aria-hidden="true"><span class="letter-flight" id="flight-0" hidden>R</span><span class="letter-flight" id="flight-1" hidden>U</span><span class="letter-flight" id="flight-2" hidden>N</span><span class="letter-flight" id="flight-3" hidden>N</span><span class="letter-flight" id="flight-4" hidden>E</span><span class="letter-flight" id="flight-5" hidden>R</span></div>
  <div id="info"></div>
- <footer aria-label="Route progress">
+ <footer aria-label="Route progress" data-i18n-aria="Route progress">
   <div class="route">
    <div class="route-readout"><span id="zone"></span><span id="meters"></span></div>
    <div class="route-track"><div id="progress"></div></div>
@@ -1266,6 +1470,7 @@ main::after{
  </footer>
 </main>
 <script>
+if(typeof applyGameLanguage==='function')applyGameLanguage()
 function blockStartupKeys(event){
  if(event.key==='Enter'||event.key===' '||event.key==='Escape'||event.key.startsWith('Arrow')){
   event.preventDefault()
@@ -1278,7 +1483,9 @@ function showStartupError(event){
  const splash=document.getElementById('startup')
  if(splash.hidden||splash.classList.contains('ready'))return
  splash.classList.add('failed')
- document.getElementById('startup-caption').textContent='COULD NOT LOAD CITY'
+ const caption=document.getElementById('startup-caption')
+ caption.dataset.i18n='COULD NOT LOAD CITY'
+ caption.textContent=tr(caption.dataset.i18n)
 }
 window.addEventListener('error',showStartupError)
 let telegramApp
@@ -4309,6 +4516,72 @@ function fitDayDroneGrip(T,hero,grip,bank,weight){
 }
 
 ;
+/* CODE RUN optional telemetry. No storage or network unless configured and opted in. */
+function createCodeRunAnalytics(version){
+ const d=globalThis.document, loc=globalThis.location
+ const noop=()=>{}, disabled={configured:false,enabled:false,toggle:noop,event:noop,startRun:noop,endRun:noop,collision:noop,encounter:noop,input:noop,frame:noop,suspend:noop,ready:noop}
+ if(!d||!loc||!globalThis.crypto?.randomUUID)return disabled
+ const local=['127.0.0.1','localhost','[::1]'].includes(loc.hostname)&&loc.port==='8770'&&new URLSearchParams(loc.search).get('analytics')==='local'
+ const meta=name=>d.querySelector(`meta[name="${name}"]`)?.content?.trim()||''
+ const endpoint=local?'/api/analytics':meta('code-run-analytics'), policy=meta('code-run-analytics-policy')
+ if(!local&&(!/^https:\/\/[^/]+\/(?:[^?#]*\/)?analytics$/.test(endpoint)||!/^https:\/\//.test(policy)))return disabled
+ const consentKey='code-run-analytics-consent-v1',idKey='code-run-analytics-installation-v1'
+ const read=k=>{try{return localStorage.getItem(k)}catch{return null}}
+ const write=(k,v)=>{try{localStorage.setItem(k,v)}catch{}}
+ const remove=k=>{try{localStorage.removeItem(k)}catch{}}
+ const uuid=()=>crypto.randomUUID(), platform=d.documentElement.classList.contains('telegram-mini-app')?'telegram':new URLSearchParams(loc.search).has('vk_app_id')?'vk':'web'
+ const device=globalThis.matchMedia?.('(pointer: coarse)').matches?'mobile':'desktop'
+ let enabled=read(consentKey)==='yes',installation=enabled?(read(idKey)||uuid()):null,session=enabled?uuid():null,run=null,queue=[],inflight=false,lastFrame=null,visibleMs=0,playMs=0,frames=0,slowFrames=0,lastInput=null,encounters={},lastAt=performance.now(),readyMs=null,generation=0
+ if(enabled)write(idKey,installation)
+ function event(type,data={},runId=run){
+  if(!enabled)return
+  if(queue.length>=500)queue.shift()
+  queue.push({id:uuid(),installation,session,run:runId,type,version,platform,device,at:Date.now(),data})
+  if(queue.length>=40)void flush()
+ }
+ async function flush(keepalive=false){
+  if(!enabled||inflight||!queue.length)return
+  inflight=true;const batch=queue.slice(0,40),gen=generation
+  try{
+   const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({events:batch}),keepalive,credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:keepalive?undefined:AbortSignal.timeout(10000)})
+   if(response.ok&&gen===generation){const ids=new Set(batch.map(e=>e.id));queue=queue.filter(e=>!ids.has(e.id))}
+  }catch{}finally{inflight=false}
+ }
+ function counters(){
+  if(Object.keys(encounters).length){event('obstacle_counts',{counts:encounters});encounters={}}
+ }
+ function heartbeat(snapshot){
+  if(!enabled)return
+  counters()
+  if(visibleMs>0)event('session_heartbeat',{visible_ms:Math.round(visibleMs),play_ms:Math.round(playMs),frames,slow_frames:slowFrames},null)
+  visibleMs=playMs=frames=slowFrames=0
+  if(run&&snapshot)event('run_checkpoint',snapshot())
+  lastAt=performance.now()
+ }
+ function begin(){event('app_open',{},null);event('session_start',{},null);if(readyMs!==null)event('app_ready',{load_ms:readyMs},null);void flush()}
+ if(enabled)begin()
+ function toggle(){
+  if(enabled){
+   if(!globalThis.confirm('Turn off optional analytics? New analytics will stop. Previously sent records are subject to the privacy policy.'))return
+   enabled=false;generation++;queue=[];run=null;encounters={};visibleMs=playMs=frames=slowFrames=0;lastFrame=null;installation=session=null
+   write(consentKey,'no');remove(idKey);return
+  }
+  if(!globalThis.confirm('Allow optional gameplay analytics? We will record a random browser ID, session and run statistics, game choices and performance. No name or social account ID. You can turn it off at any time.'+(local?' Local test only.':' Privacy policy: '+policy)))return
+  installation=uuid();session=uuid();enabled=true;write(consentKey,'yes');write(idKey,installation);lastFrame=null;lastAt=performance.now();begin()
+ }
+ return {configured:true,get enabled(){return enabled},toggle,event,
+  ready(){if(readyMs!==null)return;readyMs=Math.min(600000,Math.round(performance.now()));event('app_ready',{load_ms:readyMs},null);void flush()},
+  startRun(data){if(!enabled||run)return;run=uuid();lastInput=null;encounters={};event('run_start',data)},
+  endRun(data,abandoned=false){if(!enabled||!run)return;counters();event(abandoned?'run_abandon':'run_end',data);run=null;lastInput=null;void flush()},
+  input(action){if(enabled&&run)lastInput={action,at:performance.now()}},
+  encounter(type){if(enabled&&run){const key=String(type);encounters[key]=(encounters[key]||0)+1}},
+  collision(data){if(enabled&&run)event('obstacle_collision',{...data,last_action:lastInput?.action||'none',input_age_ms:lastInput?Math.min(60000,Math.round(performance.now()-lastInput.at)):60000})},
+  frame(now,mode,snapshot){if(!enabled)return;const dt=lastFrame===null?0:Math.min(1000,Math.max(0,now-lastFrame));lastFrame=now;if(!d.hidden){visibleMs+=dt;if(mode==='run'&&run){playMs+=dt;frames++;if(dt>50)slowFrames++}}if(now-lastAt>=20000){heartbeat(snapshot);void flush()}},
+  suspend(snapshot){if(!enabled)return;heartbeat(snapshot);lastFrame=null;void flush(true)}
+ }
+}
+
+;
 const T=THREE, $=id=>document.getElementById(id), main=document.querySelector('main')
 const gameAudio=createGameAudio(sfxAssets)
 const menuTracks=['menu_music_1','menu_music_2','menu_music_3']
@@ -4390,7 +4663,7 @@ function togglePerformance(){
   gpuTimer=null;perfHud.remove();perfHud=null;renderer.info.autoReset=true;return
  }
  perfHud=document.createElement('output');perfHud.id='perf-hud';main.append(perfHud)
- perfHud.textContent='Sampling frames…';perfLast=0;renderer.info.autoReset=false
+ perfHud.textContent=tr('Sampling frames…');perfLast=0;renderer.info.autoReset=false
  const gl=renderer.getContext?.(),extension=gl?.getExtension('EXT_disjoint_timer_query_webgl2')
  if(extension)gpuTimer={gl,extension,query:null,frames:0,ms:null}
 }
@@ -4410,7 +4683,7 @@ function showPerformance(now,started){
  const stats=renderer.info.render
  const gpu=gpuTimer?.ms
  const gpuText=typeof gpu==='number'?' · GPU '+gpu.toFixed(1)+' ms':''
- perfHud.textContent=`${mapNames[mapIndex].toUpperCase()} · ${(1000*perfFrames.length/total).toFixed(1)} FPS\nFrame p95 ${p95('frame').toFixed(1)} ms · JS p95 ${p95('cpu').toFixed(1)} ms${gpuText}\n${stats.calls} draws · ${stats.triangles.toLocaleString('en')} tris`
+ perfHud.textContent=`${tr(mapNames[mapIndex]).toUpperCase()} · ${(1000*perfFrames.length/total).toFixed(1)} FPS\n${tr('Frame')} p95 ${p95('frame').toFixed(1)} ms · JS p95 ${p95('cpu').toFixed(1)} ms${gpuText}\n${stats.calls} ${tr('draws')} · ${formatGameNumber(stats.triangles)} ${tr('tris')}`
 }
 function beginGpuSample(){
  const timer=gpuTimer
@@ -4536,7 +4809,8 @@ const wordmark=`<svg class="wordmark" viewBox="0 0 584 58" aria-hidden="true">
 const nightMap=1,netMap=2
 const mapNames=['Endless City','Night Circuit','NEO'],sceneryLimit=6,mapScenery=mapNames.map(()=>new Map())
 const nightScoreGoal=3000,neoScoreGoal=5000,pinkyStarGoal=8,quackerTimeGoal=600
-const buildVersion='0.2.6',progressKey='code-run-progress-v1'
+const buildVersion='0.3.1',progressKey='code-run-progress-v1'
+const analytics=createCodeRunAnalytics(buildVersion)
 const leaderboardMaps=['endless-city','night-circuit','neo']
 const leaderboardProject=document.querySelector('meta[name="code-run-supabase"]')?.content?.trim()
 const leaderboardUrl=/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(leaderboardProject)
@@ -4577,8 +4851,9 @@ function heroUnlocked(index){
  return true
 }
 function unlockSelection(name,mark='LEVEL UNLOCKED'){
- const text=name.toUpperCase()
- unlockedThisRun.push(mark+' · '+text)
+ analytics.event(mark==='RUNNER UNLOCKED'?'hero_unlocked':'map_unlocked',{name:name.toLowerCase().replaceAll(' ','-')})
+ const text=tr(name).toUpperCase()
+ unlockedThisRun.push(tr(mark)+' · '+text)
  challengeToasts.unshift({text,mark,unlock:true})
 }
 function updateRunRecords(){
@@ -4596,7 +4871,7 @@ function progressChallenge(key){
  if(progress.challenges[key]>=goal)return
  progress.challenges[key]++
  if(progress.challenges[key]===goal){
-  challengeToasts.push({text:label.toUpperCase(),unlock:false})
+  challengeToasts.push({text:tr(label).toUpperCase(),unlock:false})
   if(mapUnlocked(netMap))unlockSelection(mapNames[netMap])
  }
  saveProgress()
@@ -4608,12 +4883,12 @@ function animateChallengeToast(){
  gameAudio.play(unlock?'13_runner_complete':'03_countdown_tick',{volume:unlock?.85:.57})
 }
 function challengeChecklist(){
- const row=(label,value,goal,done)=>'<li class="'+(done?'is-complete':'')+'"><span class="challenge-check" aria-hidden="true">'+(done?'✓':'')+'</span><span>'+label+'</span><b>'+value+'/'+goal+'</b></li>'
- const scoreRow=goal=>row('Single-run score',Math.min(goal,progress.bestScore).toLocaleString('en-US'),goal.toLocaleString('en-US'),progress.bestScore>=goal)
- return '<div class="challenge-board"><small class="menu-kicker">NIGHT CIRCUIT</small><ul class="challenge-list">'+
- scoreRow(nightScoreGoal)+'</ul><small class="menu-kicker">NEO CHECKLIST</small><ul class="challenge-list">'+scoreRow(neoScoreGoal)+
+ const row=(label,value,goal,done)=>'<li class="'+(done?'is-complete':'')+'"><span class="challenge-check" aria-hidden="true">'+(done?'✓':'')+'</span><span>'+tr(label)+'</span><b>'+value+'/'+goal+'</b></li>'
+ const scoreRow=goal=>row('Single-run score',formatGameNumber(Math.min(goal,progress.bestScore)),formatGameNumber(goal),progress.bestScore>=goal)
+ return '<div class="challenge-board"><small class="menu-kicker">'+tr('Night Circuit').toUpperCase()+'</small><ul class="challenge-list">'+
+ scoreRow(nightScoreGoal)+'</ul><small class="menu-kicker">'+tr('NEO CHECKLIST')+'</small><ul class="challenge-list">'+scoreRow(neoScoreGoal)+
  neoChallenges.map(([key,label,goal])=>row(label,progress.challenges[key],goal,progress.challenges[key]===goal)).join('')+
- '</ul><small class="menu-kicker">RUNNER UNLOCKS</small><ul class="challenge-list">'+
+ '</ul><small class="menu-kicker">'+tr('RUNNER UNLOCKS')+'</small><ul class="challenge-list">'+
  row('Pinky · stars',Math.min(progress.bestStars,pinkyStarGoal),pinkyStarGoal,heroUnlocked(2))+
  row('Quacker · time',formatRunClock(Math.min(progress.bestTime,quackerTimeGoal)),'10:00',heroUnlocked(3))+'</ul></div>'
 }
@@ -4757,7 +5032,7 @@ const multiplierGeometry=Object.fromEntries(Object.entries({
  5:[[0,.67],[.50,.67],[.50,.52],[.16,.52],[.16,.43],[.39,.43],[.50,.32],[.50,.12],[.39,0],[0,0],[0,.15],[.34,.15],[.34,.29],[0,.29]]
 }).map(([key,points])=>[key,new T.ExtrudeGeometry(traceGlyph(new T.Shape(),points),rewardDepth)]))
 const magnetDuration=10,multiplierDuration={2:10,5:5}
-const secondsLeft=value=>(Math.ceil(Math.max(0,value-1e-8)*10)/10).toFixed(1)+' s'
+const secondsLeft=value=>formatGameSeconds(Math.ceil(Math.max(0,value-1e-8)*10)/10)
 const starCoinGoals=[20,80]
 function street(k){
  const root=group(scene),p=group(root),items=[],lane=[-1,0,1][k]
@@ -5120,15 +5395,15 @@ function drawMapPreview(){
  renderGame(preview.world,mapCamera)
 }
 function updateMapPreviewLabels(){
- $('map-name').textContent=mapNames[previewIndex]
+ $('map-name').textContent=tr(mapNames[previewIndex])
  $('map-position').textContent=(previewIndex+1)+' / '+mapNames.length
  const locked=!mapUnlocked(previewIndex)
  $('map-lock').hidden=!locked
  const lockedHero=!heroUnlocked(selectedHero)
  $('map-detail').hidden=locked
- $('map-detail').textContent=locked?'':mapDetails[previewIndex]
- $('launch-map-label').textContent=locked?(previewIndex===nightMap?'Score 3,000 in one run':'Score 5,000 and complete the NEO checklist')
-  :lockedHero?'Select an unlocked runner':'Start run'
+ $('map-detail').textContent=locked?'':tr(mapDetails[previewIndex])
+ $('launch-map-label').textContent=tr(locked?(previewIndex===nightMap?'Score 3,000 in one run':'Score 5,000 and complete the NEO checklist')
+  :lockedHero?'Select an unlocked runner':'Start run')
  const launch=$('info').querySelector?.('[data-cmd="launch-map"]')
  if(launch)launch.disabled=locked||lockedHero
 }
@@ -5158,8 +5433,10 @@ function drawRunResults(){
 }
 const reducedMotion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches??false
 const resultStart=.16,resultCountTime=.47,resultMetricStep=.71,resultUnlockStep=.65,resultRankFill=.55
-const resultFormat=[value=>Math.floor(value).toLocaleString('en-US'),value=>Math.floor(value).toLocaleString('en-US'),
- value=>Math.floor(value).toLocaleString('en-US')+' m',value=>value.toFixed(1)+' s']
+const formatGameNumber=value=>value.toLocaleString(gameLanguage==='ru'?'ru-RU':'en-US')
+const formatGameSeconds=value=>value.toFixed(1).replace('.',gameLanguage==='ru'?',':'.')+' '+tr('s')
+const resultFormat=[value=>formatGameNumber(Math.floor(value)),value=>formatGameNumber(Math.floor(value)),
+ value=>formatGameNumber(Math.floor(value))+' '+tr('m'),formatGameSeconds]
 let runTime=0,runStars=0
 function saveRunResult(){
  if(resultSaved||!runResult)return
@@ -5191,23 +5468,23 @@ async function requestLeaderboard(body){
 async function loadLeaderboard(){
  const status=$('board-status'),rows=$('board-rows'),table=$('board-table'),refresh=$('board-refresh')
  if(refresh.disabled)return
- if(!leaderboardUrl){status.textContent='Leaderboard setup is pending.';return}
- status.textContent='Loading scores…';table.hidden=true;refresh.disabled=true
+ if(!leaderboardUrl){status.textContent=tr('Leaderboard setup is pending.');return}
+ status.textContent=tr('Loading scores…');table.hidden=true;refresh.disabled=true
  try{
   const {entries}=await requestLeaderboard()
   rows.replaceChildren()
   for(const [index,entry] of entries.slice(0,10).entries()){
    const row=document.createElement('tr')
-   const map=mapNames[leaderboardMaps.indexOf(entry.map)]??'–'
-   const values=[index+1,entry.name,map,entry.score.toLocaleString('en-US'),resultFormat[3](entry.timeMs/1000)]
+   const map=tr(mapNames[leaderboardMaps.indexOf(entry.map)]??'–')
+   const values=[index+1,entry.name,map,formatGameNumber(entry.score),resultFormat[3](entry.timeMs/1000)]
    for(const value of values){
     const cell=document.createElement('td');cell.textContent=value;row.append(cell)
    }
    rows.append(row)
   }
   table.hidden=entries.length===0
-  status.textContent=table.hidden?'No scores yet. Be the first.':''
- }catch{status.textContent='Could not load scores. Try again.'}
+  status.textContent=table.hidden?tr('No scores yet. Be the first.'):''
+ }catch{status.textContent=tr('Could not load scores. Try again.')}
  finally{refresh.disabled=false}
 }
 function refreshLeaderboardSession(){if(mode==='end'&&runResult)syncLeaderboardForm()}
@@ -5215,8 +5492,8 @@ function syncLeaderboardForm(){
  const button=$('save-leaderboard-score'),input=$('leaderboard-name')
  const disabled=!leaderboardUrl||!leaderboardAuth()||runResult.submitting||runResult.submitted
  button.disabled=input.disabled=disabled
- $('leaderboard-submit-status').textContent=runResult.submitMessage||
-  (!leaderboardUrl?'Leaderboard setup is pending.':!leaderboardAuth()?'Open in Telegram to submit a score.':'')
+ $('leaderboard-submit-status').textContent=tr(runResult.submitMessage||
+  (!leaderboardUrl?'Leaderboard setup is pending.':!leaderboardAuth()?'Open in Telegram to submit a score.':''))
 }
 async function submitLeaderboardScore(event){
  event.preventDefault()
@@ -5243,14 +5520,14 @@ async function submitLeaderboardScore(event){
 function resultsPanel(){
  const [ ,grade]=runRatings[runResult.rank]
  const history=progress.recent
- const rating='<div class="run-rating" id="run-rating" data-rank="'+grade+'" aria-label="'+grade+' rank"><span class="rating-grade">'+grade+'</span><span>RUN RATING</span><i class="rating-meter" aria-hidden="true"></i></div>'
+ const rating='<div class="run-rating" id="run-rating" data-rank="'+grade+'" aria-label="'+grade+' '+tr('rank')+'"><span class="rating-grade">'+grade+'</span><span>'+tr('RUN RATING')+'</span><i class="rating-meter" aria-hidden="true"></i></div>'
  const step=(id,content)=>'<div class="result-step" id="'+id+'" aria-hidden="true"><div>'+content+'</div></div>'
  const stats='<div class="result-stats">'+['Score','Coins','Distance','Time'].map((label,index)=>step('result-metric-'+index,
-  '<div class="result-stat"><small>'+label+'</small><b id="result-'+index+'">'+resultFormat[index](0)+'</b></div>')).join('')+'</div>'
- const previous='<div class="recent-runs"><small>LAST 5 RUNS</small><div>'+history.map(points=>'<span class="recent-run" title="'+points.toLocaleString('en-US')+' points">'+runRatings[runRating(points)][1]+'</span>').join('')+'</div></div>'
+  '<div class="result-stat"><small>'+tr(label)+'</small><b id="result-'+index+'">'+resultFormat[index](0)+'</b></div>')).join('')+'</div>'
+ const previous='<div class="recent-runs"><small>'+tr('LAST 5 RUNS')+'</small><div>'+history.map(points=>'<span class="recent-run" title="'+formatGameNumber(points)+' '+tr('points')+'">'+runRatings[runRating(points)][1]+'</span>').join('')+'</div></div>'
  const unlocks=unlockedThisRun.map((label,index)=>step('result-unlock-'+index,'<div class="map-unlock">'+label+'</div>')).join('')
- const form='<form id="leaderboard-submit" class="leaderboard-submit" novalidate inert><label for="leaderboard-name">PLAYER NAME</label>'+
-  '<div class="leaderboard-submit-row"><input id="leaderboard-name" type="text" maxlength="40" autocomplete="nickname" enterkeyhint="done" placeholder="Your name"><button id="save-leaderboard-score" type="submit">SAVE SCORE</button></div>'+
+ const form='<form id="leaderboard-submit" class="leaderboard-submit" novalidate inert><label for="leaderboard-name">'+tr('PLAYER NAME')+'</label>'+
+  '<div class="leaderboard-submit-row"><input id="leaderboard-name" type="text" maxlength="40" autocomplete="nickname" enterkeyhint="done" placeholder="'+tr('Your name')+'"><button id="save-leaderboard-score" type="submit">'+tr('SAVE SCORE')+'</button></div>'+
   '<small id="leaderboard-submit-status" role="status"></small></form>'
  return '<div class="result-sequence">'+stats+unlocks+step('result-rank',rating)+step('result-history',previous+form)+'</div>'
 }
@@ -5333,11 +5610,19 @@ function introStep(dt){
 }
 const reasons={caught:'CAUGHT',hole:'FELL INTO A MANHOLE',puddle:'WIPED OUT IN A PUDDLE',gate:'HIT A GATE',roof:'FELL OFF THE ROOF',impact:'COLLISION'}
 let failure,elapsed,pressure,pulse,shake,chain,lives,safeTime
-function fail(reason){
+function fail(reason,obstacle=null,track=null){
+ recordCollision(reason,obstacle,track,lives===0)
  updateRunRecords()
  mode='fail';failure=reason;elapsed=0;shake=.22;msg=0
  syncSoundLoops()
  gameAudio.play(reason==='puddle'?'29_puddle_splash':reason==='hole'||reason==='roof'?'28_fall_into_hole':'27_heavy_collision_fall')
+}
+function runAnalyticsSnapshot(){
+ return {map:leaderboardMaps[mapIndex],hero:heroes[selectedHero].name.toLowerCase(),distance:Math.max(0,Math.round(d||0)),score:Math.max(0,Math.round(score||0)),coins:Math.max(0,Math.round(coins||0)),time_ms:Math.max(0,Math.round(runTime*1000)),stars:Math.max(0,runStars||0)}
+}
+function recordCollision(reason,obstacle,track,fatal){
+ if(!analytics.enabled)return
+ analytics.collision({...runAnalyticsSnapshot(),reason,obstacle:obstacle?String(obstacle.type):'roof',segment:Math.max(0,track?.n??Math.floor(d/L)),offset:Math.round(Math.max(0,obstacle?.d??d%L)),lane:Math.max(-1,Math.min(1,Math.round(lane))),speed:Math.round(speed*10)/10,fatal,opening:runOpening,bonus:droneRide>0?'drone':nitro>0?'nitro':boost>0?'energy':magnet>0?'magnet':'none'})
 }
 function animateFailure(dt){
  age+=dt;elapsed+=dt;shake=Math.max(0,shake-dt)
@@ -5385,6 +5670,7 @@ function place(t,n){
  const scheduledReward=n%8===1?'magnet':n%16===10?5:n%8===2||n%8===6?2:null
  let j=0
  for(const o of t.items){
+ o.analyticsSeen=false
  o.hit=Boolean(o.life||(o.breatherCoin&&!t.plan.breather)||(o.reward&&o.reward!==scheduledReward)||(o.energy&&n%4!==(o.energy===3?0:2)))
  o.a.visible=!o.hit;o.a.position.set(o.l*2,(o.life||o.reward) ? .58 : o.type===undefined ? o.y : 0,-o.d-obstacleApproach(o.type,d-n*L-o.d))
  if(o.type!==undefined)o.a.rotation.set(0,0,0)
@@ -5409,8 +5695,7 @@ function updateHeroSelection(){
  $('hero-name').textContent=heroes[selectedHero].name
  $('hero-lock').hidden=!locked
  $('hero-selection').className=locked?'is-locked':''
- const requirement=selectedHero===2?'Collect '+pinkyStarGoal+' stars in one run':'Survive 10 minutes in one run'
- $('start-run-label').textContent=locked?requirement:'Start run'
+ $('start-run-label').textContent=locked?(selectedHero===2?tr('Collect {count} stars in one run',{count:pinkyStarGoal}):tr('Survive 10 minutes in one run')):tr('Start run')
  for(const cmd of ['play','retry']){
   const control=$('info').querySelector?.('[data-cmd="'+cmd+'"]')
   if(control)control.disabled=locked
@@ -5419,6 +5704,8 @@ function updateHeroSelection(){
 function panel(m){
  const returningFromBoard=mode==='leaderboards'
  if(m==='end'&&lives>0)m='revive'
+ if(m==='run'&&analytics.enabled)analytics.startRun({...runAnalyticsSnapshot(),hero_mask:heroes.reduce((mask,_,i)=>mask|(heroUnlocked(i)?1<<i:0),0),map_mask:mapNames.reduce((mask,_,i)=>mask|(mapUnlocked(i)?1<<i:0),0),opening:runOpening})
+ if(m==='end'&&!returningFromBoard)analytics.endRun(runAnalyticsSnapshot())
  if(isMenuScreen(m)&&!isMenuScreen(mode))menuTrackIndex=(menuTrackIndex+1)%menuTracks.length
  mode=m
  if(m==='intro'){
@@ -5433,52 +5720,55 @@ function panel(m){
  info.hidden=['intro','run','fail'].includes(m)
  if(info.hidden){info.innerHTML='';return}
  const launchLabels={play:'start-run-label','launch-map':'launch-map-label'}
- const btn=(id,label,primary=false,icon='arrow upper-right')=>'<button type="button" data-cmd="'+id+'"'+(id==='board-refresh'?' id="board-refresh"':'')+(primary?' class="primary"':'')+'><span class="button-label"'+(launchLabels[id]?' id="'+launchLabels[id]+'"':'')+'>'+label+'</span><span class="button-icon icon-'+icon+'" aria-hidden="true"></span></button>'
+ const btn=(id,label,primary=false,icon='arrow upper-right')=>'<button type="button" data-cmd="'+id+'"'+(id==='board-refresh'?' id="board-refresh"':'')+(primary?' class="primary"':'')+'><span class="button-label"'+(launchLabels[id]?' id="'+launchLabels[id]+'"':'')+'>'+tr(label)+'</span><span class="button-icon icon-'+icon+'" aria-hidden="true"></span></button>'
  const restart=btn('retry','Restart',m==='end'&&lives===0,'restart')
  const home=btn('home','Main menu',false,'arrow left')
  const board=btn('leaderboards','Leaderboards',false,'arrow')
  const linkRow=(left,right)=>'<div class="menu-link-row">'+left+right+'</div>'
  const credit='<a class="menu-credit" href="https://www.instagram.com/tonyvice_/" target="_blank" rel="noopener noreferrer">made by tonyvice_</a>'
- const musicSwitch='<button type="button" class="music-toggle" data-cmd="music" aria-label="Music" aria-pressed="'+!gameAudio.musicMuted+'">MUSIC <b>'+musicState()+'</b></button>'
- const bottom='<div class="menu-bottom"><small class="build-version">BUILD '+buildVersion+'</small>'+credit+musicSwitch+'</div>'
+ const musicSwitch='<button type="button" class="music-toggle" data-cmd="music" aria-label="'+tr('Music')+'" aria-pressed="'+!gameAudio.musicMuted+'">'+tr('MUSIC')+' <b>'+tr(musicState())+'</b></button>'
+ const analyticsSwitch=analytics.configured?'<button type="button" class="music-toggle" data-cmd="analytics" aria-pressed="'+analytics.enabled+'">'+tr('ANALYTICS')+' <b>'+tr(analytics.enabled?'ON':'OFF')+'</b></button>':''
+ const bottom='<div class="menu-bottom"><small class="build-version">'+tr('BUILD')+' '+buildVersion+'</small>'+credit+musicSwitch+analyticsSwitch+'</div>'
  const lock=id=>'<span id="'+id+'" class="selection-lock" aria-hidden="true" hidden></span>'
  const title=value=>{
-  const heading=value.toUpperCase()
+  const heading=tr(value).toUpperCase()
   return '<strong class="menu-title menu-glitch" data-glitch="'+heading+'">'+heading+'</strong>'
  }
  if(m==='start'){
   galleryFit=null
-  info.innerHTML='<div class="brand-lockup"><h1 class="brand" aria-label="CODE RUN">'+wordmark+'</h1></div><section class="menu-card main-menu-card"><div class="menu-status main-menu-heading">'+title('City Run')+'<div class="menu-run-summary"><small class="menu-kicker">'+mapNames[mapIndex].toUpperCase()+'</small><span class="menu-total-coins">TOTAL COINS <b id="total-coins">'+progress.totalCoins.toLocaleString('en-US')+'</b></span></div></div>'+
-   '<div class="hero-selector" role="group" aria-label="Choose runner"><button type="button" data-cmd="hero-prev" aria-label="Previous runner">‹</button><div id="hero-selection"><small class="menu-kicker">RUNNER</small><span class="selection-name"><span id="hero-name" aria-live="polite"></span>'+lock('hero-lock')+'</span></div><button type="button" data-cmd="hero-next" aria-label="Next runner">›</button></div>'+
+  const languages='<div class="language-selector" role="group" aria-label="'+tr('Language')+'">'+['en','ru'].map(language=>
+   '<button type="button" data-cmd="lang-'+language+'" aria-pressed="'+(gameLanguage===language)+'">'+language.toUpperCase()+'</button>').join('')+'</div>'
+  info.innerHTML='<div class="brand-lockup">'+languages+'<h1 class="brand" aria-label="CODE RUN">'+wordmark+'</h1></div><section class="menu-card main-menu-card"><div class="menu-status main-menu-heading">'+title('City Run')+'<div class="menu-run-summary"><small class="menu-kicker">'+tr(mapNames[mapIndex]).toUpperCase()+'</small><span class="menu-total-coins">'+tr('TOTAL COINS')+' <b id="total-coins">'+formatGameNumber(progress.totalCoins)+'</b></span></div></div>'+
+   '<div class="hero-selector" role="group" aria-label="'+tr('Choose runner')+'"><button type="button" data-cmd="hero-prev" aria-label="'+tr('Previous runner')+'">‹</button><div id="hero-selection"><small class="menu-kicker">'+tr('Runner').toUpperCase()+'</small><span class="selection-name"><span id="hero-name" aria-live="polite"></span>'+lock('hero-lock')+'</span></div><button type="button" data-cmd="hero-next" aria-label="'+tr('Next runner')+'">›</button></div>'+
    btn('play','Start run',true,'play')+linkRow(btn('levels','Select level'),board)+(started?restart:'')+
-   '<small class="menu-controls">SWIPE OR ARROW KEYS <span class="button-icon icon-arrow left" aria-hidden="true"></span> <span class="button-icon icon-arrow" aria-hidden="true"></span> <span class="button-icon icon-arrow up" aria-hidden="true"></span> <span class="button-icon icon-arrow down" aria-hidden="true"></span></small>'+bottom+'</section>'
+   '<small class="menu-controls">'+tr('SWIPE OR ARROW KEYS')+' <span class="button-icon icon-arrow left" aria-hidden="true"></span> <span class="button-icon icon-arrow" aria-hidden="true"></span> <span class="button-icon icon-arrow up" aria-hidden="true"></span> <span class="button-icon icon-arrow down" aria-hidden="true"></span></small>'+bottom+'</section>'
   updateHeroSelection()
  }else if(m==='levels'){
   previewIndex=mapIndex;previewTime=0
   info.innerHTML='<div class="map-heading">'+title('Select level')+'</div><section class="menu-card map-card">'+
-   '<div class="map-selector" role="group" aria-label="Choose level"><button type="button" data-cmd="map-prev" aria-label="Previous level">‹</button>'+
+   '<div class="map-selector" role="group" aria-label="'+tr('Choose level')+'"><button type="button" data-cmd="map-prev" aria-label="'+tr('Previous level')+'">‹</button>'+
    '<div class="map-caption"><small id="map-position" aria-hidden="true"></small><span class="selection-name"><b id="map-name" aria-live="polite"></b>'+lock('map-lock')+'</span><small id="map-detail"></small></div>'+
-   '<button type="button" data-cmd="map-next" aria-label="Next level">›</button></div>'+
+   '<button type="button" data-cmd="map-next" aria-label="'+tr('Next level')+'">›</button></div>'+
    btn('launch-map','Start run',true,'play')+btn('back','Back',false,'arrow left')+'</section>'
   updateMapPreviewLabels()
  }else if(m==='leaderboards'){
-  info.innerHTML='<section class="menu-card leaderboard-card">'+title('Leaderboards')+'<small class="menu-kicker">GLOBAL TOP 10</small>'+
+  info.innerHTML='<section class="menu-card leaderboard-card">'+title('Leaderboards')+'<small class="menu-kicker">'+tr('GLOBAL TOP 10')+'</small>'+
    '<p id="board-status" role="status"></p><table id="board-table" class="leaderboard-table" hidden><thead><tr>'+
-   '<th scope="col">#</th><th scope="col">Player</th><th scope="col">Map</th><th scope="col">Score</th><th scope="col">Time</th>'+
+   ['#','Player','Map','Score','Time'].map(label=>'<th scope="col">'+tr(label)+'</th>').join('')+
    '</tr></thead><tbody id="board-rows"></tbody></table>'+
    linkRow(btn('board-back','Back',false,'arrow left'),btn('board-refresh','Refresh',false,'restart'))+'</section>'
   loadLeaderboard()
  }else if(m==='pause'){
   info.innerHTML='<section class="menu-card">'+title('Run paused')+btn('resume','Resume',true,'play')+challengeChecklist()+restart+linkRow(home,board)+bottom+'</section>'
  }else if(m==='revive'){
-  info.innerHTML='<section class="menu-card revive-card">'+title('Second chance')+'<small class="menu-kicker">'+(reasons[failure]??'RUN INTERRUPTED')+'</small>'+btn('continue','Continue · 1 star',true,'star')+restart+home+'</section>'
+  info.innerHTML='<section class="menu-card revive-card">'+title('Second chance')+'<small class="menu-kicker">'+tr(reasons[failure]??'RUN INTERRUPTED')+'</small>'+btn('continue','Continue · 1 star',true,'star')+restart+home+'</section>'
  }else if(m==='end'){
   if(!returningFromBoard){
    resultTime=0;resultBeat=-1
    runResult={values:[score,coins,d,runTime],rank:runRating(score),map:leaderboardMaps[mapIndex],draftName:progress.playerName}
    saveRunResult()
   }
-  info.innerHTML='<section class="menu-card results-card">'+title('Run results')+'<small class="menu-kicker">'+(reasons[failure]??'GAME OVER')+'</small>'+resultsPanel()+restart+linkRow(home,board)+'</section>'
+  info.innerHTML='<section class="menu-card results-card">'+title('Run results')+'<small class="menu-kicker">'+tr(reasons[failure]??'GAME OVER')+'</small>'+resultsPanel()+restart+linkRow(home,board)+'</section>'
   const nameInput=$('leaderboard-name')
   nameInput.value=runResult.draftName
   nameInput.oninput=()=>{runResult.draftName=nameInput.value}
@@ -5488,21 +5778,28 @@ function panel(m){
  }
 }
 function menuCommand(cmd){
+ if(mode==='start'&&(cmd==='lang-en'||cmd==='lang-ru')){
+  setGameLanguage(cmd.slice(-2))
+  panel('start');draw()
+  $('info').querySelector?.('[data-cmd="'+cmd+'"]')?.focus?.()
+  gameAudio.play('01_menu_click');return
+ }
+ if(cmd==='analytics'){analytics.toggle();panel(mode);draw();return}
  if(cmd==='music'){
   gameAudio.setMusicMuted(!gameAudio.musicMuted)
   const control=$('info').querySelector?.('[data-cmd="music"]')
-  if(control){control.innerHTML='MUSIC <b>'+musicState()+'</b>';control.setAttribute('aria-pressed',String(!gameAudio.musicMuted))}
+  if(control){control.innerHTML=tr('MUSIC')+' <b>'+tr(musicState())+'</b>';control.setAttribute('aria-pressed',String(!gameAudio.musicMuted))}
   gameAudio.play('01_menu_click')
   return
  }
  if(mode==='start'&&(cmd==='hero-prev'||cmd==='hero-next')){
   gameAudio.play('02_character_map_switch')
-  selectHero(selectedHero+(cmd==='hero-next'?1:-1));updateHeroSelection();draw();return
+  selectHero(selectedHero+(cmd==='hero-next'?1:-1));analytics.event('hero_selected',{name:heroes[selectedHero].name.toLowerCase(),unlocked:heroUnlocked(selectedHero)});updateHeroSelection();draw();return
  }
  if(mode==='levels'&&(cmd==='map-prev'||cmd==='map-next')){
   gameAudio.play('02_character_map_switch')
   previewIndex=(previewIndex+mapNames.length+(cmd==='map-next'?1:-1))%mapNames.length
-  previewTime=0;updateMapPreviewLabels();draw();return
+  previewTime=0;analytics.event('map_selected',{name:leaderboardMaps[previewIndex],unlocked:mapUnlocked(previewIndex)});updateMapPreviewLabels();draw();return
  }
  if(cmd==='launch-map'&&(!mapUnlocked(previewIndex)||!heroUnlocked(selectedHero)))return
  if(mode==='start'&&(cmd==='play'||cmd==='retry')&&!heroUnlocked(selectedHero))return
@@ -5687,11 +5984,12 @@ function hideRouteLetters(){
 function activateNitro(){
  if(mode!=='run'||!canStartNitro())return false
  nitro=nitroDuration
+ analytics.event('nitro_activated')
  gameAudio.play('23_nitro_start')
  syncSoundLoops()
  hideRouteLetters()
  $('nitro-trigger').disabled=true
- celebrate('NITRO · '+secondsLeft(nitro),'nitro',2,1.3)
+ celebrate(tr('NITRO')+' · '+secondsLeft(nitro),'nitro',2,1.3)
  return true
 }
 function finishNitro(){
@@ -5703,9 +6001,9 @@ function finishNitro(){
 function celebrate(text,kind,priority,duration,mark='',timer){
  if(rewardTime>0&&priority<rewardPriority)return
  const banner=$('reward-pop')
- banner.textContent=text;banner.className=kind
+ banner.textContent=tr(text);banner.className=kind
  rewardTimer=timer;rewardTimerText=timer?secondsLeft(timer()):''
- banner.setAttribute?.('data-mark',mark)
+ banner.setAttribute?.('data-mark',tr(mark))
  banner.setAttribute?.('data-timer',rewardTimerText)
  rewardPriority=priority;rewardTime=rewardDuration=duration
 }
@@ -5716,7 +6014,7 @@ function awardCoin(o,dz){
  if(coinSaveTimer===null)coinSaveTimer=setTimeout(saveProgress,1000)
  gameAudio.play(o.value===10?'11_coin_10':'10_coin_1',{volume:.52,minimumInterval:.055})
  if(coins>=nextCoinMilestone){
-  celebrate(nextCoinMilestone.toLocaleString('en-US')+' COINS','milestone',3,2.1)
+  celebrate(tr('{count} COINS',{count:formatGameNumber(nextCoinMilestone)}),'milestone',3,2.1)
   nextCoinMilestone*=10
  }
 }
@@ -5751,6 +6049,7 @@ function animateCoins(){
  }
 }
 function reset(startMode='start',opening){
+ if(analytics.enabled)analytics.endRun(runAnalyticsSnapshot(),true)
  if(runTime>0)saveProgress()
  unlockedThisRun.length=challengeToasts.length=0
  runResult=null;resultSaved=false;runTime=runStars=0
@@ -5813,6 +6112,7 @@ function continueRun(){
   ??candidates.find(c=>c.l===preferred&&c.obstacles.length===0)
   ??candidates.find(c=>c.obstacles.length===0)??candidates[0]
  for(const o of spawn.obstacles){o.hit=true;o.a.visible=false}
+ analytics.event('revive',{method:'star'})
  lives--;lane=spawn.l;x=lane*2
  resetLaneShift()
  landingTime=0;powerParticles.clear()
@@ -5839,6 +6139,7 @@ function action(a){
  if(mode==='start'){if(heroUnlocked(selectedHero)){started=true;panel('intro');draw()}return}
  if(mode==='intro')return
  if(mode==='pause'){panel('run');return}
+ if(a==='jump'||a==='slide'||typeof a==='number')analytics.input(typeof a==='number'?(a<0?'left':'right'):a)
  if(a==='pause'){gameAudio.play('01_menu_click');panel('pause')}
  else if(droneRide>0){if(typeof a==='number')lane=Math.max(-1,Math.min(1,lane+a))}
  else if(a==='jump')buffer=.17
@@ -5875,7 +6176,7 @@ function staticRoof(pos,px){
  return height
 }
 function ground(pos,px){return Math.max(trackGround(pos,px),staticRoof(pos,px))}
-function note(txt){$('notice').textContent=txt;msg=1.15}
+function note(txt){$('notice').textContent=tr(txt);msg=1.15}
 function catchDayDrone(){
  if(y<H+.28)return
  const track=current(d),drone=track.plan.drone
@@ -5883,9 +6184,10 @@ function catchDayDrone(){
  droneCatchPosition.set(drone.lane*2,H+dayDroneGripOffset+.62+Math.sin(age*3)*.10,d-track.n*L-drone.at)
  drone.used=true;droneRide=dayDroneDuration;speed=routeMaxSpeed*scoreSpeedFactor(score)
  progressChallenge('drone')
+ analytics.event('powerup_collected',{name:'drone'})
  buffer=slide=pressure=0
  syncSoundLoops()
- celebrate('DRONE RIDE · '+secondsLeft(droneRide),'rare',3,1.3)
+ celebrate(tr('DRONE RIDE')+' · '+secondsLeft(droneRide),'rare',3,1.3)
 }
 function releaseDayDrone(){
  droneRide=0;droneRelease=age;droneReleaseX=x;droneReleaseY=y
@@ -6006,6 +6308,7 @@ function tick(dt){
   const shift=obstacleApproach(o.type,dz)
   o.a.position.z=-o.d-shift;dz-=shift
  }
+ if(analytics.enabled&&o.type!==undefined&&!o.analyticsSeen&&dz>=-Math.max(2,o.depth+.15)&&dz<=o.depth+.4){o.analyticsSeen=true;analytics.encounter(o.type)}
  if(o.type===8&&o.slideContact&&dz>o.depth){
   o.slideContact=false
   if(Math.abs(o.l*2-x)<=o.width){powerParticles.emit('gate',x,.98,dz,age,d);gameAudio.play('09_sparks')}
@@ -6027,10 +6330,11 @@ function tick(dt){
  if(o.type===8&&slide>0&&y<.15&&!safeTime)o.slideContact=true
  if(riding||droneRide>0||safeTime>0||clearsObstacle(o))continue
  if(o.type===7&&night){
-  puddleX=o.l*2;puddleZ=dz;fail('puddle');return
+  puddleX=o.l*2;puddleZ=dz;fail('puddle',o,t);return
  }
- if(o.type>=4&&o.type<=8||o.type===11){fail(o.type===7?'hole':o.type===8?'gate':'impact');return}
- if(pressure>0){fail('caught');return}
+ if(o.type>=4&&o.type<=8||o.type===11){fail(o.type===7?'hole':o.type===8?'gate':'impact',o,t);return}
+ if(pressure>0){fail('caught',o,t);return}
+ recordCollision('impact',o,t,false)
  boost=0;pressure=1;shake=.16;speed=4.2;slow=.5;o.time=age;o.impactZ=o.a.position.z
  gameAudio.play('26_light_collision_chase');note('CHASE · NEXT HIT = CAUGHT')
  }else{
@@ -6042,10 +6346,12 @@ function tick(dt){
   if(canPickStar()){
    lives++;runStars++;starCoinMark=rawCoins;gameAudio.play('14_star');celebrate('★ EXTRA STAR','star',2,1.65)
    progressChallenge('stars')
+   analytics.event('powerup_collected',{name:'star'})
   }
   o.hit=true;o.a.visible=false;continue
  }
  if(o.reward){
+  analytics.event('powerup_collected',{name:o.reward==='magnet'?'magnet':'x'+o.reward})
   progressChallenge(o.reward==='magnet'?'magnet':'x'+o.reward)
   if(o.reward==='magnet'){
    magnet=magnetDuration;gameAudio.play('20_magnet_on');syncSoundLoops()
@@ -6059,6 +6365,7 @@ function tick(dt){
   o.hit=true;o.a.visible=false;continue
  }
  if(o.energy){
+  analytics.event('powerup_collected',{name:o.energy===6?'purple':'blue'})
   progressChallenge(o.energy===6?'purple':'blue')
   boost=boostType=o.energy;o.hit=true;o.a.visible=false
   gameAudio.play(boostType===6?'17_energy_purple':'16_energy_blue')
@@ -6083,6 +6390,7 @@ function tick(dt){
  retireRouteLetter(o,t.n*L+o.d);routeLettersChanged=true
  if(count===fullWord){
   score+=100;note('RUNNER +100 · NITRO READY')
+  analytics.event('powerup_collected',{name:'runner'})
   progressChallenge('runner')
   hideRouteLetters()
  }
@@ -6109,7 +6417,7 @@ function draw(){
  const distance=d-speed*countdown
  magnetMaterial.uniforms.scanTime.value=age
  $('progress').style.transform='scaleX('+((d%L)/L)+')'
- $('speed-value').textContent=Math.round(speed*3.6)+' km/h'
+ $('speed-value').textContent=Math.round(speed*3.6)+' '+tr('km/h')
  $('boost-time').hidden=$('boost-meter').hidden=boost<=0
  if(boost>0){
   $('boost-time').textContent='ϟ '+secondsLeft(boost)
@@ -6122,7 +6430,7 @@ function draw(){
  const label=$('countdown')
  const go=showGo&&mode==='run'&&age<introLength+.58
  label.hidden=(mode!=='intro'&&!go)
- label.textContent=go?'GO!':secondsLeft(countdown).slice(0,-2)
+ label.textContent=go?tr('GO!'):secondsLeft(countdown).slice(0,-2)
  const beat=go?age-introLength:Math.ceil(countdown)-countdown
  label.style.transform='scale('+(1+.4*Math.exp(-beat*10))+')'
  label.style.opacity=go?clamp01((introLength+.58-age)*4):1
@@ -6180,7 +6488,7 @@ function draw(){
  }
  dayDroneTrail.update(distance,age,dayDrone.root.position,droneRide>0||released<1)
  $('drone-time').hidden=droneRide<=0
- if(droneRide>0)$('drone-time').textContent='DRONE '+secondsLeft(droneRide)
+ if(droneRide>0)$('drone-time').textContent=tr('DRONE')+' '+secondsLeft(droneRide)
  const orbit=clamp01(1-countdown/introLength)
  chase({distance,age,trailX,trailLean,pressure,caught:failure==='caught'?f:0,ground,night,net})
  if(droneRide>0)chase.actor.visible=false
@@ -6229,7 +6537,7 @@ function draw(){
  $('magnet-edge').hidden=magnet<=0
  $('magnet-status').hidden=magnet<=0;multiplierHud.hidden=multiplierTime<=0
  if(magnet>0){
-  $('magnet-time').textContent='MAGNET '+secondsLeft(magnet)
+  $('magnet-time').textContent=tr('MAGNET')+' '+secondsLeft(magnet)
   $('magnet-fill').style.transform='scaleX('+clamp01(magnet/magnetDuration)+')'
  }
  if(multiplierTime>0){
@@ -6248,21 +6556,21 @@ function draw(){
   const entrance=clamp01((rewardDuration-rewardTime)*4)
   rewardBanner.style.transform='scale('+(.91+.09*entrance+.16*Math.sin(entrance*Math.PI))+')'
  }
- $('meters').textContent=Math.floor(d)+' M'
+ $('meters').textContent=Math.floor(d)+' '+tr('M')
  $('lives-full').textContent='★'.repeat(lives)
  $('lives-empty').textContent='☆'.repeat(lifeCap-lives)
  const section=current(d),bridge=section.scenery.userData.roadBridge,sectionDistance=d-section.n*L
  const area=bridge&&sectionDistance>=bridge.start&&sectionDistance<bridge.end
   ? bridge.kind==='truss'?'TRUSS BRIDGE':'AD BRIDGE'
   : streets[section.root.userData.zones[Math.floor(sectionDistance/24)]]
- $('zone').textContent=String(section.n+1).padStart(2,'0')+' / '+area
+ $('zone').textContent=String(section.n+1).padStart(2,'0')+' / '+tr(area)
  animateLetters()
  const nitroReady=mode==='run'&&canStartNitro(),nitroActive=nitro>0
  $('nitro-panel').className='hud-chip hud-word'+(nitroActive?' nitro-active':nitroReady?' nitro-ready':'')
  $('nitro-trigger').hidden=!nitroReady;$('nitro-trigger').disabled=!nitroReady
  $('nitro-meter').hidden=!nitroActive;$('nitro-time').hidden=!nitroActive
  if(nitroActive){
-  $('nitro-time').textContent='NITRO '+secondsLeft(nitro)
+  $('nitro-time').textContent=tr('NITRO')+' '+secondsLeft(nitro)
   $('nitro-fill').style.transform='scaleX('+clamp01(nitro/nitroDuration)+')'
  }
  $('notice').hidden=msg<=0||rewardTime>0
@@ -6308,10 +6616,13 @@ document.onvisibilitychange=()=>{
  gameAudio.setSuspended(document.hidden)
  if(document.hidden&&coinSaveTimer!==null)saveProgress()
  if(document.hidden&&mode==='run')panel('pause')
+ if(document.hidden)analytics.suspend(runAnalyticsSnapshot)
 }
-globalThis.addEventListener?.('pagehide',()=>{if(coinSaveTimer!==null)saveProgress()})
+globalThis.addEventListener?.('error',()=>analytics.event('error',{kind:'runtime'},null))
+globalThis.addEventListener?.('pagehide',()=>{if(coinSaveTimer!==null)saveProgress();analytics.suspend(runAnalyticsSnapshot)})
 let last=0
 function frame(now){
+ if(now>0)analytics.frame(now,mode,runAnalyticsSnapshot)
  const measured=perfHud&&['start','intro','run','fail'].includes(mode)&&!document.hidden
  const started=measured?performance.now():0
  let dt=Math.min(.09,(now-last)/1000);last=now
@@ -6328,7 +6639,7 @@ function frame(now){
  else perfLast=0
  requestAnimationFrame(frame)
 }
-reset();draw();prepareScenery();requestAnimationFrame(()=>{draw();frame(0)})
+reset();draw();prepareScenery();requestAnimationFrame(()=>{draw();analytics.ready();frame(0)})
 
 </script>
 <script>
