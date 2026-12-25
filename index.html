@@ -1747,8 +1747,8 @@ function districtFixtures(T){
 }
 
 ;
-// Street-local industrial towers, service catwalks and overhead utilities.
-function skyline(p,box,round,labels,variant,fixture,features=0){
+// Street-local industrial towers, service catwalks and road bridges.
+function skyline(p,box,round,labels,variant,fixture,roadBridge){
  const ink=0x20344b,steel=0x52718b,edge=0x9abbcf,white=0xe6edf2
  const glass=0x29ddf4,blue=0x4c8eb4,yellow=0xffce16
  const B=(...args)=>box(p,...args)
@@ -1767,6 +1767,7 @@ function skyline(p,box,round,labels,variant,fixture,features=0){
  // Terraced upper city volumes form a lighter silhouette above the street.
  for(const side of [-1,1])for(let i=0;i<6;i++){
   const z=-6-i*12,h=19+((i*5+side*3+variant*7+20)%17),x=11.2+((i+variant)%3)*1.1
+  if(roadBridge&&-z+5.25>roadBridge.start&&-z-5.25<roadBridge.end)continue
   B(side*x,h/2,z,7.8,h,10.5,i%3===0?0xc0e1f3:0x9dbbd1)
   const roof=(i+variant+(side>0?1:0))%3
   if(roof===0)B(side*(x+.3),h+1,z-1.6,5.8,2,6,'concrete')
@@ -1821,7 +1822,14 @@ function skyline(p,box,round,labels,variant,fixture,features=0){
  const rightFirst=variant%2===0,offset=(variant%3)*1.5
  const accent=towerColors[1+variant%4],gold=towerColors[0]
  const id=n=>String(variant*6+n).padStart(2,'0')
- const design=(n,side,near,far,h,color)=>facade(side,near,far,h+(variant*5+n*3)%8,color,id(n),(variant+n)%3)
+ function design(n,side,near,far,h,color){
+  if(roadBridge){
+   if(near<roadBridge.start)far=Math.min(far,roadBridge.start)
+   else near=Math.max(near,roadBridge.end)
+   if(far-near<3)return
+  }
+  facade(side,near,far,h+(variant*5+n*3)%8,color,id(n),(variant+n)%3)
+ }
  design(1,-1,5,21+offset,14,rightFirst?null:gold)
  design(2,1,12-offset,30,17,rightFirst?gold:null)
  design(3,-1,27+offset,42,15,accent)
@@ -1865,57 +1873,74 @@ function skyline(p,box,round,labels,variant,fixture,features=0){
   cable(.4,y-.39,z+.45,3.76,1.15)
   cable(1.0,y-.40,z+.22,3.14,.78)
  }
- function beamCrossing(z,y){
-  B(0,y,z,8.5,.32,4.6,'concrete')
-  for(const s of [-1,1]){
-   B(s*4.05,y+.62,z,.34,1.97,4.62,steel)
-   B(s*4.13,y-.42,z,.77,.9,4.23,ink)
-  }
-  for(const offset of [-2.27,0,2.27]){
-   B(0,y+1.93,z+offset,8.5,.24,.31,edge)
-   B(0,y-.12,z+offset,8.65,.24,.32,steel)
-   for(const s of [-1,1]){
-    B(s*3.94,y+.99,z+offset,.23,2.06,.31,ink)
-    B(s*2.99,y+1.43,z+offset,2.11,.13,.24,edge).rotation.z=s*.48
+ function driveableSpan({start,end,kind}){
+  const length=end-start,center=-(start+end)/2,panel=kind==='panel'
+  const beamX=3.54,railX=3.37,beam=panel?ink:steel,trim=panel?white:edge
+  const at=t=>-(start+t*length)
+  // Structural edge girders, transparent railings and in-water supports.
+  for(const side of [-1,1]){
+   B(side*beamX,-.48,center,.68,.94,length,beam)
+   B(side*railX,.98,center,.14,.12,length,trim)
+   B(side*railX,.44,center,.10,.10,length,ink)
+   for(let i=0;i<=10;i++)B(side*railX,.48,at(i/10),.12,.96,.15,beam)
+   for(const t of [.29,.71]){
+    B(side*2.75,-3.02,at(t),1.26,5.25,1.63,'concrete')
+    B(side*2.75,-.78,at(t),1.54,.48,2.3,beam)
    }
   }
-  for(const offset of [-2.03,2.03]){
-   B(0,y+.34,z+offset,8.18,.075,.09,ink)
-   B(0,y+.81,z+offset,8.18,.09,.11,ink)
-   for(const x of [-3,-1,1,3])B(x,y+.51,z+offset,.074,.72,.10,steel)
-  }
-  for(const x of [-2.58,2.58])B(x,y-.22,z,.83,.045,.36,glass)
-  if(labels)sign(labels,'SKYWALK',0,y+.02,z+2.457,2.65,.42,{style:4,accent:'#6feaff',kind:'bridge',seed:variant})
- }
- function panelCrossing(z,y){
-  B(0,y,z,8.55,.54,4.35,'concrete')
-  B(0,y+2.03,z,8.68,.22,4.57,white)
-  for(const s of [-1,1]){
-   B(s*4.14,y+.91,z,.42,2.12,4.37,steel)
-   B(s*4.21,y-.30,z,.60,.84,4.17,ink)
-  }
-  const accent=variant%2===0?glass:0xf188be
-  for(const offset of [-2.16,2.16]){
-   B(0,y+1.06,z+offset,8.16,1.72,.17,ink)
-   B(0,y+.25,z+offset*1.04,8.34,.075,.10,accent)
-   for(const x of [-3.23,0,3.23])B(x,y+1.16,z+offset,.76,1.62,.24,'steel')
-  }
-  if(labels){
+  for(const t of [.29,.71])B(0,-1.15,at(t),7.52,.47,1.14,ink)
+  if(panel){
    const campaigns=['VOLT ZERO','ORBIT TICKETS','LIME DRIVE','CHROME FM']
-   for(const [x,slot] of [[-1.72,0],[1.72,1]]){
-    const seed=variant*3+slot
-    sign(labels,campaigns[seed%campaigns.length],x,y+1.08,z+2.29,2.74,1.24,
-     {style:4,accent:slot===0?'#64eeff':'#fe84c4',kind:'banner',illustrated:true,seed})
+   // The display frames leave the sky and most of the view over the canal open.
+   for(const [frame,t] of [.07,.49,.89].entries()){
+    const z=at(t)
+    B(0,7.36,z,7.64,.42,.9,trim)
+    for(const side of [-1,1]){
+     const x=side*beamX
+     B(x,3.69,z,.55,7.38,.85,beam)
+     B(x,3.6,z+.465,.10,5.05,.08,glass)
+     B(side*3.7,6.37,z,.71,2.2,.96,trim)
+     const slot=side>0?1:0,seed=variant*3+frame*2+slot
+     const signX=side*1.83
+     B(signX,6.84,z,3.24,1.50,.72,beam)
+     if(labels)sign(labels,campaigns[seed%campaigns.length],signX,6.84,z+.37,3.10,1.31,
+      {style:(frame+slot+2)%6,accent:side<0?'#64eeff':'#fe84c4',kind:'banner',illustrated:true,seed})
+    }
    }
+   for(const side of [-1,1])for(const t of [.22,.63]){
+    B(side*beamX,1.35,at(t),.40,1.45,3.14,beam)
+    B(side*3.33,1.95,at(t),.09,.11,2.90,glass)
+   }
+  }else{
+   const segments=5,rise=5.86,step=length/segments
+   for(const side of [-1,1]){
+    B(side*beamX,7.42,center,.40,.48,length,beam)
+    for(let i=0;i<=segments;i++){
+     const z=at(i/segments)
+     B(side*beamX,3.75,z,.39,7.5,.45,beam)
+     B(side*beamX,1.04,z+.24,.25,.18,.07,yellow)
+     if(i===segments)continue
+     B(side*beamX,4.26,z-step/2,.27,Math.hypot(step,rise),.28,trim)
+      .rotation.x=(i%2===0?1:-1)*Math.atan2(step,rise)
+    }
+   }
+   for(const t of [0,.4,.8,1]){
+    const z=at(t)
+    B(0,7.42,z,7.5,.48,.43,ink)
+    for(const x of [-2.65,2.65])B(x,7.14,z,.66,.08,.28,glass)
+   }
+   const z=at(0)+.225
+   if(labels)sign(labels,'CANAL CROSSING',0,7.42,z,3.24,.39,
+    {style:4,accent:'#ffe075',kind:'bridge',seed:variant})
   }
-  for(const x of [-2.64,0,2.64])B(x,y-.285,z,.91,.055,.59,glass)
  }
  const firstZ=-16-(variant%3)*2,firstY=9.25+(variant%2)*.5
  const secondZ=-42-(variant%4)
- if(features&2)beamCrossing(firstZ,7.6)
- else bridge(firstZ,firstY,'A-'+(17+variant))
- if(features&4)panelCrossing(secondZ,8.05)
- else bridge(secondZ,10.6,'B-'+(12+variant))
+ if(roadBridge)driveableSpan(roadBridge)
+ else{
+  bridge(firstZ,firstY,'A-'+(17+variant))
+  bridge(secondZ,10.6,'B-'+(12+variant))
+ }
  if(variant%3!==1)bridge(-64+(variant%2)*2,9.8,'C-'+(7+variant))
 }
 
@@ -1989,6 +2014,46 @@ function makeDistrict(T){
  ]
  const adColors=[...neonColors,0xffac38,0x899cff,0xff7270]
  const adClock={value:0}
+ function prepareBridgeMaps(){
+  if(maps.bridgeRoad)return
+  const stripe=(ctx,x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
+  function deck(ctx,panel){
+   stripe(ctx,0,0,128,256,panel?'#728698':'#657989')
+   for(let y=0;y<256;y+=16){
+    stripe(ctx,0,y,128,1,'#405468')
+    stripe(ctx,0,y+1,128,1,'#a2b3c0')
+    for(let x=3+(y%3)*3;x<125;x+=16)
+     stripe(ctx,x,y+7+(x%5),2+x%6,1,'#8ca0af')
+   }
+   for(const x of [3,124])stripe(ctx,x,0,1,256,panel?'#85dfe8':'#f3d16b')
+   for(const x of [42,85]){
+    stripe(ctx,x-1,0,3,256,'#4d6376')
+    for(let y=3;y<256;y+=32)stripe(ctx,x,y,1,15,'#bfd0da')
+   }
+   for(const x of [8,112])for(let y=7;y<256;y+=64)
+    for(let i=0;i<8;i++)stripe(ctx,x+i,y+(i>>1),1,3,panel?'#8fd4e0':'#e5bf58')
+  }
+  for(const [name,paint] of [
+   ['bridgeRoad',ctx=>deck(ctx,false)],
+   ['panelRoad',ctx=>deck(ctx,true)],
+   ['canal',ctx=>{
+    stripe(ctx,0,0,128,256,'#33748d')
+    for(let y=0;y<256;y+=3){
+     const ripple=(y*137)%149-12
+     stripe(ctx,ripple,y,10+y%23,1,y%4===0?'#62a5b3':'#4a91a5')
+     stripe(ctx,(ripple+55)%128,y+1,15+y%17,1,'#2c627e')
+    }
+   }]
+  ]){
+   const surface=document.createElement('canvas');surface.width=128;surface.height=256
+   paint(surface.getContext('2d'))
+   const map=new T.CanvasTexture(surface);map.colorSpace=T.SRGBColorSpace
+   map.magFilter=T.NearestFilter;map.minFilter=T.NearestMipmapLinearFilter
+   map.wrapS=map.wrapT=T.RepeatWrapping
+   if(name==='canal')map.repeat.set(5,2)
+   maps[name]=map
+  }
+ }
  function prepareNightMaps(){
   if(maps.wetRoad)return
   const wet=document.createElement('canvas');wet.width=256;wet.height=1024
@@ -2169,7 +2234,22 @@ function makeDistrict(T){
    else a.material=typeof m==='string'?mat(m):typeof m==='number'?mat('',m):m
    return a
   }
-  B(0,-.12,-36,6.4,.24,72,mat(night?'wetRoad':'asphalt',0xffffff,false))
+  const kind=!night&&(features&2?'truss':features&4?'panel':null)
+  let roadBridge=null
+  const asphalt=mat(night?'wetRoad':'asphalt',0xffffff,false)
+  if(kind){
+   roadBridge={kind,start:16,end:56}
+   labels.userData.roadBridge=roadBridge
+   prepareBridgeMaps()
+   B(0,-.12,-8,6.4,.24,16,asphalt)
+   B(0,-.12,-64,6.4,.24,16,asphalt)
+   B(0,-.24,-36,6.4,.48,40,mat(kind==='panel'?'panelRoad':'bridgeRoad',0xffffff,false))
+   B(0,-5.7,-36,70,.15,40,mat('canal',0xffffff,false))
+   for(const z of [-16,-56]){
+    B(0,-2.85,z,70,5.7,.35,'concrete')
+    B(0,-.18,z,6.4,.32,.6,'steel')
+   }
+  }else B(0,-.12,-36,6.4,.24,72,asphalt)
   const zones=zonesFor(variant)
   const bays=[]
   labels.userData.bays=bays
@@ -2207,13 +2287,14 @@ function makeDistrict(T){
   for(const s of [-1,1]){
    for(let i=0;i<9;i++){
     const z=-4-i*8,zone=zones[Math.floor(i/3)],bay=variant*9+i,opposite=s>0?1:0
+    if(roadBridge&&-z>roadBridge.start&&-z<roadBridge.end)continue
     const shift=Math.floor(variant/3)
     const kit=(i%3+variant+shift+opposite*2+zone)%3,paletteIndex=(bay+3*opposite+shift)%palettes.length
     const scheme=palettes[paletteIndex]
     const front=([2,3,5].includes(zone)?5.58:4.96)+[0,.21,.46][(bay+opposite)%3]
     const profile=(bay+opposite+variant+Math.floor(variant/2))%3,upper=profile===0?7.4:profile===1?8.2:7.7
     const signStyle=(bay+2*opposite+Math.floor(variant/2))%6
-    const transitShelter=!night&&(features&1)&&i===2+variant%4&&opposite===variant%2
+    const transitShelter=!night&&(features&1)&&i===(roadBridge?7:2+variant%4)&&opposite===variant%2
     const brand=transitShelter?'CIRCUIT TRANSIT':
      zone===4&&kit===1&&(bay+opposite)%2===0?'CITY TRANSIT':storefronts[zone][kit]
     bays.push({side:s,bay,kind:transitShelter?'TRANSIT SHELTER':names[zone][kit],color:scheme.trim,profile,brand,signStyle})
@@ -2440,7 +2521,7 @@ function makeDistrict(T){
     }
    }
   }
-  skyline(p,(parent,x,y,z,w,h,d,c,g)=>B(x,y,z,w,h,d,c===0x29ddf4?lamp(night?0x4ca9f9:c):c,g),round,labels,variant,fixture,night?0:features)
+  skyline(p,(parent,x,y,z,w,h,d,c,g)=>B(x,y,z,w,h,d,c===0x29ddf4?lamp(night?0x4ca9f9:c):c,g),round,labels,variant,fixture,roadBridge)
   if(night){
    addNightStreet(B,labels,variant,ad)
    for(const [i,s] of [[0,-1],[1,1],[2,variant%2===0?-1:1]]){
@@ -5362,8 +5443,11 @@ function draw(){
  $('meters').textContent=Math.floor(d)+' M'
  $('lives-full').textContent='★'.repeat(lives)
  $('lives-empty').textContent='☆'.repeat(lifeCap-lives)
- const area=current(d).root.userData.zones[Math.floor(d%L/24)]
- $('zone').textContent=String(current(d).n+1).padStart(2,'0')+' / '+streets[area]
+ const section=current(d),bridge=section.scenery.userData.roadBridge,sectionDistance=d-section.n*L
+ const area=bridge&&sectionDistance>=bridge.start&&sectionDistance<bridge.end
+  ? bridge.kind==='truss'?'TRUSS BRIDGE':'AD BRIDGE'
+  : streets[section.root.userData.zones[Math.floor(sectionDistance/24)]]
+ $('zone').textContent=String(section.n+1).padStart(2,'0')+' / '+area
  animateLetters()
  const nitroReady=mode==='run'&&canStartNitro(),nitroActive=nitro>0
  $('nitro-panel').className='hud-chip hud-word'+(nitroActive?' nitro-active':nitroReady?' nitro-ready':'')
