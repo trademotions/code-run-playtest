@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="code-run-supabase" content="https://ynpxvwvejaihyciqkujp.supabase.co">
 <title>CODE RUN</title>
 <style>
 @font-face{
@@ -709,7 +710,7 @@ main:not(.run) :is(#reward-pop,#notice,#magnet-edge){display:none}
 #info .menu-stats>div{padding-inline:8px;border-inline-start:1px solid var(--line)}
 #info .menu-stats>div:first-child{padding-inline-start:0;border:0}
 #info .menu-stats b{font-size:clamp(11px,3.8cqw,20px);white-space:nowrap}
-.pause #info,.end #info,.revive #info{
+.pause #info,.end #info,.revive #info,.leaderboards #info{
  justify-content:flex-start;
  justify-content:safe center;
  overflow-y:auto;
@@ -724,6 +725,61 @@ main:not(.run) :is(#reward-pop,#notice,#magnet-edge){display:none}
 .pause #info>section,.end #info>section{flex-shrink:0}
 .revive #info>section{flex-shrink:0;width:min(100%,355px)}
 .revive #info{background:radial-gradient(ellipse at 50% 52%,#1d1036a6,#111018df 75%)}
+#info .menu-link-row,.leaderboard-submit-row{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:6px;
+}
+#info .menu-link-row>button{
+ padding-inline:clamp(5px,2.1cqw,10px);
+ gap:4px;
+ font-size:clamp(11px,3.8cqw,17px);
+}
+#info .menu-link-row .button-label{overflow-wrap:anywhere}
+#info .leaderboard-card{width:min(100%,440px);flex-shrink:0}
+#board-status{margin:0;color:var(--muted);font:700 clamp(11px,3.2cqw,14px)/1.2 var(--menu)}
+#board-status:empty,#leaderboard-submit-status:empty{display:none}
+.leaderboard-table{
+ width:100%;
+ table-layout:fixed;
+ border-collapse:collapse;
+ text-align:left;
+ font:700 clamp(10px,3.2cqw,14px)/1.16 var(--menu);
+ font-variant-numeric:tabular-nums;
+}
+.leaderboard-table th,.leaderboard-table td{
+ padding:6px clamp(2px,1.15cqw,5px);
+ border-bottom:1px solid var(--line);
+ overflow-wrap:anywhere;
+}
+.leaderboard-table th{color:var(--cyan);text-transform:uppercase}
+.leaderboard-table th:first-child{width:7%}
+.leaderboard-table th:nth-child(2){width:29%}
+.leaderboard-table th:nth-child(3){width:25%}
+.leaderboard-table :nth-child(n+4){text-align:right}
+.leaderboard-table td:nth-child(4){color:var(--lime)}
+.leaderboard-submit{
+ display:grid;
+ gap:4px;
+ margin-block:4px;
+ font:700 clamp(10px,3.2cqw,14px)/1.2 var(--menu);
+ color:var(--cyan);
+}
+.leaderboard-submit-row{grid-template-columns:minmax(0,1fr) auto}
+.leaderboard-submit-row input{
+ min-width:0;
+ padding:7px;
+ border:1px solid var(--line);
+ border-radius:0;
+ background:#15132c;
+ color:var(--white);
+ font:inherit;
+ font-size:16px;
+ user-select:text;
+ touch-action:auto;
+}
+.leaderboard-submit-row input:focus-visible{outline:2px solid var(--cyan);outline-offset:-2px}
+#info .leaderboard-submit button{min-height:44px;padding-inline:8px;font-size:clamp(11px,3.6cqw,16px)}
 .challenge-board{
  padding:6px 0;
  border-bottom:1px solid var(--line);
@@ -1239,6 +1295,7 @@ if(['tgWebAppVersion','tgWebAppData','tgWebAppPlatform'].some(key=>launchParams.
    telegramApp.onEvent('fullscreenFailed',()=>telegramApp.expand())
    if(!telegramApp.isFullscreen)telegramApp.requestFullscreen()
   }else telegramApp.expand()
+  if(typeof refreshLeaderboardSession==='function')refreshLeaderboardSession()
   if(!document.getElementById('game').inert)telegramApp.ready()
  }
  document.head.append(sdk)
@@ -4257,7 +4314,7 @@ const gameAudio=createGameAudio(sfxAssets)
 const menuTracks=['menu_music_1','menu_music_2','menu_music_3']
 const countdownCues=['voice_LetsGO','voice_one','voice_two','voice_three']
 const musicState=()=>gameAudio.musicMuted?'OFF':'ON'
-const isMenuScreen=screen=>screen==='start'||screen==='levels'
+const isMenuScreen=screen=>screen==='start'||screen==='levels'||screen==='leaderboards'
 let menuTrackIndex=-1
 const ambientAudio=['31_endless_city_loop','32_night_circuit_loop','33_net_loop']
 const footstepAudio=['05_footstep_01','05_footstep_02','05_footstep_03','05_footstep_04']
@@ -4479,7 +4536,11 @@ const wordmark=`<svg class="wordmark" viewBox="0 0 584 58" aria-hidden="true">
 const nightMap=1,netMap=2
 const mapNames=['Endless City','Night Circuit','NEO'],sceneryLimit=6,mapScenery=mapNames.map(()=>new Map())
 const nightScoreGoal=3000,neoScoreGoal=5000,pinkyStarGoal=8,quackerTimeGoal=600
-const buildVersion='0.2.5',progressKey='code-run-progress-v1'
+const buildVersion='0.2.6',progressKey='code-run-progress-v1'
+const leaderboardMaps=['endless-city','night-circuit','neo']
+const leaderboardProject=document.querySelector('meta[name="code-run-supabase"]')?.content?.trim()
+const leaderboardUrl=/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(leaderboardProject)
+ ?leaderboardProject+'/functions/v1/leaderboard':''
 const neoChallenges=[
  ['blue','Blue Energy',1],['purple','Purple Energy',1],['magnet','Coin Magnet',1],
  ['x2','×2 Multiplier',1],['x5','×5 Multiplier',1],['runner','Complete RUNNER',1],
@@ -4490,6 +4551,7 @@ const runRating=points=>runRatings.findLastIndex(([minimum])=>points>=minimum)
 let savedProgress
 try{savedProgress=JSON.parse(globalThis.localStorage?.getItem(progressKey)??'null')}catch{}
 const progress={
+ playerName:typeof savedProgress?.playerName==='string'?normalizedPlayerName(savedProgress.playerName):'',
  totalCoins:Number.isSafeInteger(savedProgress?.totalCoins)&&savedProgress.totalCoins>=0?savedProgress.totalCoins:0,
  bestScore:Math.max(0,Number(savedProgress?.bestScore)||0),
  bestStars:Math.max(0,Number(savedProgress?.bestStars)||0),
@@ -5104,6 +5166,80 @@ function saveRunResult(){
  progress.recent=[runResult.values[0],...progress.recent].slice(0,5)
  resultSaved=true;saveProgress()
 }
+function normalizedPlayerName(value){
+ const name=value.trim(),length=Array.from(name).length
+ return length>=2&&length<=20&&!/[\p{Cc}\p{Cs}\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/u.test(name)?name:''
+}
+function leaderboardAuth(){
+ return typeof telegramApp==='undefined'?'':telegramApp?.initData??''
+}
+async function requestLeaderboard(body){
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),9000)
+ try{
+  const response=await fetch(leaderboardUrl,body?{
+   method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:controller.signal
+  }:{signal:controller.signal,cache:'no-store'})
+  if(!response.ok){
+   if(response.status===401)throw Error('Reopen CODE RUN from Telegram to save your score.')
+   if(response.status===400)throw Error('This run could not be accepted.')
+   if(response.status===429)throw Error('Please wait a moment before trying again.')
+   throw Error('Leaderboard unavailable. Try again.')
+  }
+  return await response.json()
+ }finally{clearTimeout(timeout)}
+}
+async function loadLeaderboard(){
+ const status=$('board-status'),rows=$('board-rows'),table=$('board-table'),refresh=$('board-refresh')
+ if(refresh.disabled)return
+ if(!leaderboardUrl){status.textContent='Leaderboard setup is pending.';return}
+ status.textContent='Loading scores…';table.hidden=true;refresh.disabled=true
+ try{
+  const {entries}=await requestLeaderboard()
+  rows.replaceChildren()
+  for(const [index,entry] of entries.slice(0,10).entries()){
+   const row=document.createElement('tr')
+   const map=mapNames[leaderboardMaps.indexOf(entry.map)]??'–'
+   const values=[index+1,entry.name,map,entry.score.toLocaleString('en-US'),resultFormat[3](entry.timeMs/1000)]
+   for(const value of values){
+    const cell=document.createElement('td');cell.textContent=value;row.append(cell)
+   }
+   rows.append(row)
+  }
+  table.hidden=entries.length===0
+  status.textContent=table.hidden?'No scores yet. Be the first.':''
+ }catch{status.textContent='Could not load scores. Try again.'}
+ finally{refresh.disabled=false}
+}
+function refreshLeaderboardSession(){if(mode==='end'&&runResult)syncLeaderboardForm()}
+function syncLeaderboardForm(){
+ const button=$('save-leaderboard-score'),input=$('leaderboard-name')
+ const disabled=!leaderboardUrl||!leaderboardAuth()||runResult.submitting||runResult.submitted
+ button.disabled=input.disabled=disabled
+ $('leaderboard-submit-status').textContent=runResult.submitMessage||
+  (!leaderboardUrl?'Leaderboard setup is pending.':!leaderboardAuth()?'Open in Telegram to submit a score.':'')
+}
+async function submitLeaderboardScore(event){
+ event.preventDefault()
+ const result=runResult,initData=leaderboardAuth()
+ if(mode!=='end'||!leaderboardUrl||!initData||!result||result.submitting||result.submitted)return
+ const name=normalizedPlayerName($('leaderboard-name').value)
+ if(!name){
+  result.submitMessage='Enter a player name with 2–20 characters.'
+  syncLeaderboardForm();return
+ }
+ result.draftName=name;result.submitting=true;result.submitMessage='Saving…';syncLeaderboardForm()
+ try{
+  const {saved}=await requestLeaderboard({initData,name,map:result.map,score:result.values[0],
+   timeMs:Math.round(result.values[3]*1000),version:buildVersion})
+  if(typeof saved!=='boolean')throw Error('Could not save your score. Try again.')
+  progress.playerName=name;saveProgress()
+  result.submitted=true;result.submitMessage=saved?'Best score saved.':'Your earlier best score still stands.'
+ }catch(error){result.submitMessage=error.name==='TypeError'||error.name==='AbortError'?'Could not save your score. Try again.':error.message}
+ finally{
+  result.submitting=false
+  if(mode==='end'&&runResult===result)syncLeaderboardForm()
+ }
+}
 function resultsPanel(){
  const [ ,grade]=runRatings[runResult.rank]
  const history=progress.recent
@@ -5113,7 +5249,10 @@ function resultsPanel(){
   '<div class="result-stat"><small>'+label+'</small><b id="result-'+index+'">'+resultFormat[index](0)+'</b></div>')).join('')+'</div>'
  const previous='<div class="recent-runs"><small>LAST 5 RUNS</small><div>'+history.map(points=>'<span class="recent-run" title="'+points.toLocaleString('en-US')+' points">'+runRatings[runRating(points)][1]+'</span>').join('')+'</div></div>'
  const unlocks=unlockedThisRun.map((label,index)=>step('result-unlock-'+index,'<div class="map-unlock">'+label+'</div>')).join('')
- return '<div class="result-sequence">'+stats+unlocks+step('result-rank',rating)+step('result-history',previous)+'</div>'
+ const form='<form id="leaderboard-submit" class="leaderboard-submit" novalidate inert><label for="leaderboard-name">PLAYER NAME</label>'+
+  '<div class="leaderboard-submit-row"><input id="leaderboard-name" type="text" maxlength="40" autocomplete="nickname" enterkeyhint="done" placeholder="Your name"><button id="save-leaderboard-score" type="submit">SAVE SCORE</button></div>'+
+  '<small id="leaderboard-submit-status" role="status"></small></form>'
+ return '<div class="result-sequence">'+stats+unlocks+step('result-rank',rating)+step('result-history',previous+form)+'</div>'
 }
 function revealResult(id){
  const element=$(id)
@@ -5159,6 +5298,7 @@ function animateResults(dt){
   else{
    rating.classList?.add('is-revealed')
    revealResult('result-history')
+   $('leaderboard-submit').inert=false
    playResultCue(60,runResult.rank>=3?'13_runner_complete':'04_start_go',{volume:.73})
   }
  }
@@ -5262,7 +5402,7 @@ function styleRunner(hero,enabled){
  netArt.apply(hero.stage,enabled,'actor')
  hero.netStyled=enabled
 }
-let started=false
+let started=false,leaderboardBack='start'
 function updateHeroSelection(){
  galleryFit=null
  const locked=!heroUnlocked(selectedHero)
@@ -5277,6 +5417,7 @@ function updateHeroSelection(){
  }
 }
 function panel(m){
+ const returningFromBoard=mode==='leaderboards'
  if(m==='end'&&lives>0)m='revive'
  if(isMenuScreen(m)&&!isMenuScreen(mode))menuTrackIndex=(menuTrackIndex+1)%menuTracks.length
  mode=m
@@ -5292,9 +5433,11 @@ function panel(m){
  info.hidden=['intro','run','fail'].includes(m)
  if(info.hidden){info.innerHTML='';return}
  const launchLabels={play:'start-run-label','launch-map':'launch-map-label'}
- const btn=(id,label,primary=false,icon='arrow upper-right')=>'<button type="button" data-cmd="'+id+'"'+(primary?' class="primary"':'')+'><span class="button-label"'+(launchLabels[id]?' id="'+launchLabels[id]+'"':'')+'>'+label+'</span><span class="button-icon icon-'+icon+'" aria-hidden="true"></span></button>'
+ const btn=(id,label,primary=false,icon='arrow upper-right')=>'<button type="button" data-cmd="'+id+'"'+(id==='board-refresh'?' id="board-refresh"':'')+(primary?' class="primary"':'')+'><span class="button-label"'+(launchLabels[id]?' id="'+launchLabels[id]+'"':'')+'>'+label+'</span><span class="button-icon icon-'+icon+'" aria-hidden="true"></span></button>'
  const restart=btn('retry','Restart',m==='end'&&lives===0,'restart')
  const home=btn('home','Main menu',false,'arrow left')
+ const board=btn('leaderboards','Leaderboards',false,'arrow')
+ const linkRow=(left,right)=>'<div class="menu-link-row">'+left+right+'</div>'
  const credit='<a class="menu-credit" href="https://www.instagram.com/tonyvice_/" target="_blank" rel="noopener noreferrer">made by tonyvice_</a>'
  const musicSwitch='<button type="button" class="music-toggle" data-cmd="music" aria-label="Music" aria-pressed="'+!gameAudio.musicMuted+'">MUSIC <b>'+musicState()+'</b></button>'
  const bottom='<div class="menu-bottom"><small class="build-version">BUILD '+buildVersion+'</small>'+credit+musicSwitch+'</div>'
@@ -5307,7 +5450,7 @@ function panel(m){
   galleryFit=null
   info.innerHTML='<div class="brand-lockup"><h1 class="brand" aria-label="CODE RUN">'+wordmark+'</h1></div><section class="menu-card main-menu-card"><div class="menu-status main-menu-heading">'+title('City Run')+'<div class="menu-run-summary"><small class="menu-kicker">'+mapNames[mapIndex].toUpperCase()+'</small><span class="menu-total-coins">TOTAL COINS <b id="total-coins">'+progress.totalCoins.toLocaleString('en-US')+'</b></span></div></div>'+
    '<div class="hero-selector" role="group" aria-label="Choose runner"><button type="button" data-cmd="hero-prev" aria-label="Previous runner">‹</button><div id="hero-selection"><small class="menu-kicker">RUNNER</small><span class="selection-name"><span id="hero-name" aria-live="polite"></span>'+lock('hero-lock')+'</span></div><button type="button" data-cmd="hero-next" aria-label="Next runner">›</button></div>'+
-   btn('play','Start run',true,'play')+btn('levels','Select level')+(started?restart:'')+
+   btn('play','Start run',true,'play')+linkRow(btn('levels','Select level'),board)+(started?restart:'')+
    '<small class="menu-controls">SWIPE OR ARROW KEYS <span class="button-icon icon-arrow left" aria-hidden="true"></span> <span class="button-icon icon-arrow" aria-hidden="true"></span> <span class="button-icon icon-arrow up" aria-hidden="true"></span> <span class="button-icon icon-arrow down" aria-hidden="true"></span></small>'+bottom+'</section>'
   updateHeroSelection()
  }else if(m==='levels'){
@@ -5318,15 +5461,29 @@ function panel(m){
    '<button type="button" data-cmd="map-next" aria-label="Next level">›</button></div>'+
    btn('launch-map','Start run',true,'play')+btn('back','Back',false,'arrow left')+'</section>'
   updateMapPreviewLabels()
+ }else if(m==='leaderboards'){
+  info.innerHTML='<section class="menu-card leaderboard-card">'+title('Leaderboards')+'<small class="menu-kicker">GLOBAL TOP 10</small>'+
+   '<p id="board-status" role="status"></p><table id="board-table" class="leaderboard-table" hidden><thead><tr>'+
+   '<th scope="col">#</th><th scope="col">Player</th><th scope="col">Map</th><th scope="col">Score</th><th scope="col">Time</th>'+
+   '</tr></thead><tbody id="board-rows"></tbody></table>'+
+   linkRow(btn('board-back','Back',false,'arrow left'),btn('board-refresh','Refresh',false,'restart'))+'</section>'
+  loadLeaderboard()
  }else if(m==='pause'){
-  info.innerHTML='<section class="menu-card">'+title('Run paused')+btn('resume','Resume',true,'play')+challengeChecklist()+restart+home+bottom+'</section>'
+  info.innerHTML='<section class="menu-card">'+title('Run paused')+btn('resume','Resume',true,'play')+challengeChecklist()+restart+linkRow(home,board)+bottom+'</section>'
  }else if(m==='revive'){
   info.innerHTML='<section class="menu-card revive-card">'+title('Second chance')+'<small class="menu-kicker">'+(reasons[failure]??'RUN INTERRUPTED')+'</small>'+btn('continue','Continue · 1 star',true,'star')+restart+home+'</section>'
  }else if(m==='end'){
-  resultTime=0;resultBeat=-1
-  runResult={values:[score,coins,d,runTime],rank:runRating(score)}
-  saveRunResult()
-  info.innerHTML='<section class="menu-card results-card">'+title('Run results')+'<small class="menu-kicker">'+(reasons[failure]??'GAME OVER')+'</small>'+resultsPanel()+restart+home+'</section>'
+  if(!returningFromBoard){
+   resultTime=0;resultBeat=-1
+   runResult={values:[score,coins,d,runTime],rank:runRating(score),map:leaderboardMaps[mapIndex],draftName:progress.playerName}
+   saveRunResult()
+  }
+  info.innerHTML='<section class="menu-card results-card">'+title('Run results')+'<small class="menu-kicker">'+(reasons[failure]??'GAME OVER')+'</small>'+resultsPanel()+restart+linkRow(home,board)+'</section>'
+  const nameInput=$('leaderboard-name')
+  nameInput.value=runResult.draftName
+  nameInput.oninput=()=>{runResult.draftName=nameInput.value}
+  $('leaderboard-submit').onsubmit=submitLeaderboardScore
+  syncLeaderboardForm()
   animateResults(0)
  }
 }
@@ -5358,6 +5515,9 @@ function menuCommand(cmd){
  if(cmd==='continue')continueRun()
  if(cmd==='retry')reset('countdown')
  if(cmd==='levels'){panel('levels');draw()}
+ if(cmd==='leaderboards'&&['start','pause','end'].includes(mode)){leaderboardBack=mode;panel('leaderboards')}
+ if(cmd==='board-back'&&mode==='leaderboards'){panel(leaderboardBack);draw()}
+ if(cmd==='board-refresh'&&mode==='leaderboards')loadLeaderboard()
  if(cmd==='back'){panel('start');draw()}
  if(cmd==='home'){reset();draw()}
  if(cmd==='resume')panel('run')
@@ -5663,6 +5823,7 @@ function continueRun(){
  panel('run');gameAudio.play('30_revive_star');note('SECOND CHANCE');draw();return true
 }
 function action(a){
+ if(mode==='leaderboards'){if(a==='pause')menuCommand('board-back');return}
  if(mode==='fail'){if(elapsed<.52)return;panel('end')}
  if(mode==='revive'||mode==='end'){
   if(a==='pause'){reset();draw()}
@@ -5938,6 +6099,7 @@ function tick(dt){
   note('SPEED UP ↑')
 }
 function draw(){
+ if(mode==='leaderboards')return
  if(mode==='start'){drawGallery();return}
  if(mode==='levels'){drawMapPreview();return}
  if(mode==='end'){drawRunResults();return}
@@ -6125,6 +6287,7 @@ main.onpointercancel=()=>start=null
 $('pause').onclick=()=>{ $('pause').blur();action('pause') }
 $('nitro-trigger').onclick=activateNitro
 onkeydown=e=>{
+ if(e.target.closest?.('input,textarea,select,[contenteditable="true"]'))return
  if(!e.repeat&&['Enter','Escape','Space','KeyN','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code))unlockGameAudio()
  if(e.code==='KeyP'&&e.shiftKey&&!e.repeat){e.preventDefault();togglePerformance();return}
  if(e.code==='KeyN'&&mode==='run'&&!e.repeat){e.preventDefault();activateNitro();return}
