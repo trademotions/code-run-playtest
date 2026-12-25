@@ -783,6 +783,7 @@ main::after{
    <span class="micro">Pursuit</span><div class="pursuit-track"><div id="alert"></div></div>
   </div>
   <div id="power-status" hidden>
+   <div id="drone-time" class="power-readout" hidden></div>
    <div id="magnet-status" class="power-readout" hidden><span id="magnet-time"></span><div class="effect-meter"><i id="magnet-fill"></i></div></div>
    <div id="multiplier-status" class="power-readout" hidden><span id="multiplier-time"></span><div class="effect-meter"><i id="multiplier-fill"></i></div></div>
   </div>
@@ -910,13 +911,54 @@ function layout(n,entry,exit,night=false,opening=0){
  return {blocks,route,safe,breather}
 }
 
+function dayLayout(n,entry,exit,opening){
+ const base=layout(n,entry,exit,false,opening)
+ // Retain the five tested opening encounters.
+ if(n===0)return base
+ const lanePattern=(lane,type)=>lanes.map(l=>l===lane?type:'.').join('')
+ const {safe,breather}=base
+ const rampStart=choose([16,20,24])
+ const chainCount=choose(breather||rampStart===24?[1,2]:rampStart===16?[1,2,3,4,5]:[1,2,3])
+ const secondStart=rampStart+20
+ const length=chainCount===5?4.8:6
+ const roof={start:rampStart,gap:rampStart+16,secondStart,end:secondStart+length*chainCount,length,kinds:[]}
+ for(let i=0;i<=chainCount;i++){
+  roof.kinds.push(choose([0,1,2,3,4].filter(kind=>kind!==roof.kinds.at(-1))))
+ }
+ const openingPattern=choose((n>=4&&!breather?hard:easy).filter(pattern=>pattern[safe+1]==='.'))
+ const traffic=(n+Math.floor(Math.random()*2))%2===0?'3':'4'
+ const riderAt=roof.gap+choose([4,6,8])
+ const trolleyAt=choose([23,25,27,29])
+ const vehicleAt=choose([riderAt+10,riderAt+12,riderAt+14].filter(at=>at<=62))
+ const rows=[
+  {at:10,pattern:openingPattern},
+  {at:trolleyAt,pattern:lanePattern(exit,'9')},
+  {at:riderAt,pattern:lanePattern(entry,'A')},
+  {at:vehicleAt,pattern:lanePattern(vehicleAt>roof.end+4?choose([exit,entry]):entry,traffic)},
+  {at:Math.max(roof.end,vehicleAt),pattern:'...'}
+ ]
+ // Traffic and roof geometry stay on the two lanes outside the through-route.
+ const route=verifyRoute(rows,entry,exit,true)
+ if(!route)return base
+ const blocks=rows.flatMap(({at,pattern})=>lanes.flatMap(l=>pattern[l+1]==='.'?[]:[[l,at,parseInt(pattern[l+1],16)]]))
+ const energy=choose([35,39,43,47,51,55,59])
+ const pickups={
+  coins:choose([20,22,24,26,28,30]),
+  energy,
+  reward:choose([16,18,44,46,48,50,52,54,56,58]),
+  life:choose([31,37,43,49,55,61].filter(at=>at!==energy))
+ }
+ const drone=n%7===3?{lane:exit===0?(entry===-1?1:-1):0,at:roof.end+3,used:false}:null
+ return {blocks,route,safe,breather,roof,pickups,drone}
+}
+
 // The contract between reused chunks is center lane in and out. Reserve the
 // outside through-lane from the approach ramp until the final vehicle clears.
-function verifyRoute(rows,entry,exit){
+function verifyRoute(rows,entry,exit,dayRoof=false){
  const safe=lanes.find(l=>l!==entry&&l!==exit)
  let paths=[{l:0,at:0,steps:[]}]
  for(const {at,pattern} of [...rows,{at:72,pattern:'...'}]){
-  const allowed=at>=20&&at<=58?[safe]:at>=69?[0]:lanes
+  const allowed=dayRoof&&at<72?[safe]:at>=20&&at<=58?[safe]:at>=69?[0]:lanes
   const next=[]
   for(const l of allowed){
    if(pattern[l+1]!=='.')continue
@@ -1648,7 +1690,7 @@ function districtFixtures(T){
 
 ;
 // Street-local industrial towers, service catwalks and overhead utilities.
-function skyline(p,box,round,labels,variant,fixture){
+function skyline(p,box,round,labels,variant,fixture,features=0){
  const ink=0x20344b,steel=0x52718b,edge=0x9abbcf,white=0xe6edf2
  const glass=0x29ddf4,blue=0x4c8eb4,yellow=0xffce16
  const B=(...args)=>box(p,...args)
@@ -1765,8 +1807,57 @@ function skyline(p,box,round,labels,variant,fixture){
   cable(.4,y-.39,z+.45,3.76,1.15)
   cable(1.0,y-.40,z+.22,3.14,.78)
  }
- bridge(-16-(variant%3)*2,9.25+(variant%2)*.5,'A-'+(17+variant))
- bridge(-42-(variant%4),10.6,'B-'+(12+variant))
+ function beamCrossing(z,y){
+  B(0,y,z,8.5,.32,4.6,'concrete')
+  for(const s of [-1,1]){
+   B(s*4.05,y+.62,z,.34,1.97,4.62,steel)
+   B(s*4.13,y-.42,z,.77,.9,4.23,ink)
+  }
+  for(const offset of [-2.27,0,2.27]){
+   B(0,y+1.93,z+offset,8.5,.24,.31,edge)
+   B(0,y-.12,z+offset,8.65,.24,.32,steel)
+   for(const s of [-1,1]){
+    B(s*3.94,y+.99,z+offset,.23,2.06,.31,ink)
+    B(s*2.99,y+1.43,z+offset,2.11,.13,.24,edge).rotation.z=s*.48
+   }
+  }
+  for(const offset of [-2.03,2.03]){
+   B(0,y+.34,z+offset,8.18,.075,.09,ink)
+   B(0,y+.81,z+offset,8.18,.09,.11,ink)
+   for(const x of [-3,-1,1,3])B(x,y+.51,z+offset,.074,.72,.10,steel)
+  }
+  for(const x of [-2.58,2.58])B(x,y-.22,z,.83,.045,.36,glass)
+  if(labels)sign(labels,'SKYWALK',0,y+.02,z+2.457,2.65,.42,{style:4,accent:'#6feaff',kind:'bridge',seed:variant})
+ }
+ function panelCrossing(z,y){
+  B(0,y,z,8.55,.54,4.35,'concrete')
+  B(0,y+2.03,z,8.68,.22,4.57,white)
+  for(const s of [-1,1]){
+   B(s*4.14,y+.91,z,.42,2.12,4.37,steel)
+   B(s*4.21,y-.30,z,.60,.84,4.17,ink)
+  }
+  const accent=variant%2===0?glass:0xf188be
+  for(const offset of [-2.16,2.16]){
+   B(0,y+1.06,z+offset,8.16,1.72,.17,ink)
+   B(0,y+.25,z+offset*1.04,8.34,.075,.10,accent)
+   for(const x of [-3.23,0,3.23])B(x,y+1.16,z+offset,.76,1.62,.24,'steel')
+  }
+  if(labels){
+   const campaigns=['VOLT ZERO','ORBIT TICKETS','LIME DRIVE','CHROME FM']
+   for(const [x,slot] of [[-1.72,0],[1.72,1]]){
+    const seed=variant*3+slot
+    sign(labels,campaigns[seed%campaigns.length],x,y+1.08,z+2.29,2.74,1.24,
+     {style:4,accent:slot===0?'#64eeff':'#fe84c4',kind:'banner',illustrated:true,seed})
+   }
+  }
+  for(const x of [-2.64,0,2.64])B(x,y-.285,z,.91,.055,.59,glass)
+ }
+ const firstZ=-16-(variant%3)*2,firstY=9.25+(variant%2)*.5
+ const secondZ=-42-(variant%4)
+ if(features&2)beamCrossing(firstZ,firstY)
+ else bridge(firstZ,firstY,'A-'+(17+variant))
+ if(features&4)panelCrossing(secondZ,10.6)
+ else bridge(secondZ,10.6,'B-'+(12+variant))
  if(variant%3!==1)bridge(-64+(variant%2)*2,9.8,'C-'+(7+variant))
 }
 
@@ -2011,7 +2102,7 @@ function makeDistrict(T){
    }
   }
  }
- function build(p,labels,variant=0,night=false){
+ function build(p,labels,variant=0,night=false,features=0){
   if(night)prepareNightMaps()
   function B(x,y,z,w,h,d,m,g){
    const a=box(p,x,y,z,w,h,d,ink,g)
@@ -2064,8 +2155,10 @@ function makeDistrict(T){
     const front=([2,3,5].includes(zone)?5.58:4.96)+[0,.21,.46][(bay+opposite)%3]
     const profile=(bay+opposite+variant+Math.floor(variant/2))%3,upper=profile===0?7.4:profile===1?8.2:7.7
     const signStyle=(bay+2*opposite+Math.floor(variant/2))%6
-    const brand=zone===4&&kit===1&&(bay+opposite)%2===0?'CITY TRANSIT':storefronts[zone][kit]
-    bays.push({side:s,bay,kind:names[zone][kit],color:scheme.trim,profile,brand,signStyle})
+    const transitShelter=!night&&(features&1)&&i===2+variant%4&&opposite===variant%2
+    const brand=transitShelter?'CIRCUIT TRANSIT':
+     zone===4&&kit===1&&(bay+opposite)%2===0?'CITY TRANSIT':storefronts[zone][kit]
+    bays.push({side:s,bay,kind:transitShelter?'TRANSIT SHELTER':names[zone][kit],color:scheme.trim,profile,brand,signStyle})
     const side=(x,y,d,w,h,l,m,g)=>B(s*x,y,z+d,w,h,l,m,g)
     const fitting=(name,x,y,d,w,h,l)=>side(x,y,d,w,h,l,fixture.material,fixture.boxes[name])
     const board=(title,x,y,d,w,h,accent=scheme.sign,style=signStyle,id='',kind='utility')=>{
@@ -2119,6 +2212,25 @@ function makeDistrict(T){
     side(front-.07,1.86,0,.17,3.36,7.24,navy)
     side(front-.24,3.76,0,.6,.54,7.84,kit===1?scheme.trim:'concrete')
     for(const d of [-3.79,3.79])side(front-.12,1.96,d,.46,3.62,.42,'concrete')
+    if(transitShelter){
+     const curb=Math.max(front-1.6,3.45),depth=front-curb
+     fitting('stopGlass',front-.34,1.66,0,.18,2.77,6.45)
+     side(curb+depth*.39,3.34,0,depth*1.12,.24,7.18,'steel')
+     side(curb-.07,3.30,0,.13,.33,7.23,navy)
+     for(const d of [-2.30,0,2.30])side(curb+.36,3.192,d,.48,.034,1.24,lamp(0xa9f5ff))
+     for(const [d,color] of [[-3.13,0xfb51d2],[3.13,cyan]]){
+      side(curb+.15,1.69,d,.31,3.02,.21,'steel')
+      side(curb-.013,1.68,d,.035,2.57,.085,lamp(color))
+     }
+     side(front-.95,.64,-.60,.55,.13,3.52,'steel')
+     side(front-.74,.98,-.60,.12,.48,3.52,'steel').rotation.z=s*.12
+     for(const d of [-1.89,.71])side(front-.9,.41,d,.37,.38,.16,navy)
+     fitting('routeMap',curb+.30,1.72,2.07,.15,1.47,1.31)
+     side(curb-.08,.189,0,.31,.016,7.04,mat('tile',0xffd837))
+     board('BUS 42 / CITY LOOP',curb+.14,2.81,-.98,3.89,.43,'#a4d5ff',1,'','main')
+     board('42 / 03 MIN',curb+.14,2.81,2.16,1.97,.43,'#ffa748',0)
+     continue
+    }
     if(zone===0&&kit===0){
      // Open noodle counter with warm lamps and a fabric-striped awning.
      fitting('awning'+paletteIndex,front-.65,3.22,0,1.3,.14,6.58).rotation.z=s*.15
@@ -2270,7 +2382,7 @@ function makeDistrict(T){
     }
    }
   }
-  skyline(p,(parent,x,y,z,w,h,d,c,g)=>B(x,y,z,w,h,d,c===0x29ddf4?lamp(night?0x4ca9f9:c):c,g),round,labels,variant,fixture)
+  skyline(p,(parent,x,y,z,w,h,d,c,g)=>B(x,y,z,w,h,d,c===0x29ddf4?lamp(night?0x4ca9f9:c):c,g),round,labels,variant,fixture,night?0:features)
   if(night){
    addNightStreet(B,labels,variant,ad)
    for(const [i,s] of [[0,-1],[1,1],[2,variant%2===0?-1:1]]){
@@ -3424,6 +3536,133 @@ function createGameAudio(assets){
 }
 
 ;
+// Coordinates use the grab bar as the origin so the rider and drone share a pivot.
+const dayDroneDuration=20,dayDroneGripOffset=1.54
+const dayDroneMeshes=new WeakMap(),dayDroneRigs=new WeakMap()
+
+function dayDroneFlightHeight(d,elapsed,obstacleHeight=0){
+ return Math.max(3.12,obstacleHeight+.72)+.28*(.5+.5*Math.sin(d*.065))+
+  .17*Math.sin(elapsed*1.35)
+}
+
+function createDayDrone(T){
+ let shared=dayDroneMeshes.get(T)
+ if(!shared){
+  const positions=[],normals=[],colors=[]
+  const point=new T.Vector3(),normal=new T.Vector3(),color=new T.Color()
+  function part(geometry,paint,x,y,z,sx,sy,sz,yaw=0){
+   const triangles=geometry.toNonIndexed()
+   triangles.scale(sx,sy,sz).rotateY(yaw).translate(x,y,z)
+   color.setHex(paint)
+   const p=triangles.getAttribute('position'),n=triangles.getAttribute('normal')
+   for(let i=0;i<p.count;i++){
+    point.fromBufferAttribute(p,i);normal.fromBufferAttribute(n,i)
+    positions.push(point.x,point.y,point.z);normals.push(normal.x,normal.y,normal.z)
+    colors.push(color.r,color.g,color.b)
+   }
+   triangles.dispose()
+  }
+  const box=new T.BoxGeometry()
+  const pod=new T.CylinderGeometry(.42,.55,.35,6)
+  const guard=new T.TorusGeometry(.36,.044,3,8)
+  guard.rotateX(Math.PI/2)
+  const navy=0x203749,mint=0x57f4ea,silver=0xd6e9e9,amber=0xffcb38
+  part(pod,silver,0,.49,0,1.52,1,1.66)
+  part(box,navy,0,.34,0,.79,.16,.68)
+  part(box,mint,0,.47,.47,.55,.087,.07)
+  part(box,amber,0,.68,.08,.23,.043,.48)
+  part(box,amber,0,0,0,.83,.082,.09)
+  for(const xSide of [-1,1])part(box,navy,xSide*.34,.16,0,.08,.34,.11)
+  const rotors=[]
+  for(const xSide of [-1,1])for(const zSide of [-1,1]){
+   const x=xSide*.95,z=zSide*.53
+   part(box,silver,x*.6,.42,z*.54,.76,.14,.16,-xSide*zSide*.48)
+   part(guard,navy,x,.49,z,1,1,1)
+   part(pod,navy,x,.47,z,.36,.48,.36)
+   part(box,xSide>0?mint:amber,x,.5,z+zSide*.35,.19,.075,.088)
+   rotors.push({x,z,sign:xSide*zSide})
+  }
+  box.dispose();pod.dispose();guard.dispose()
+  const hull=new T.BufferGeometry()
+  hull.setAttribute('position',new T.Float32BufferAttribute(positions,3))
+  hull.setAttribute('normal',new T.Float32BufferAttribute(normals,3))
+  hull.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+  shared={
+   hull,paint:new T.MeshLambertMaterial({vertexColors:true,flatShading:true}),
+   blade:new T.BoxGeometry(.61,.026,.067),
+   bladePaint:new T.MeshBasicMaterial({color:0x9fe5e6}),
+   rotors
+  }
+  dayDroneMeshes.set(T,shared)
+ }
+ const root=new T.Group(),body=new T.Group()
+ root.add(body)
+ body.add(new T.Mesh(shared.hull,shared.paint))
+ const blades=new T.InstancedMesh(shared.blade,shared.bladePaint,shared.rotors.length*2)
+ blades.instanceMatrix.setUsage(T.DynamicDrawUsage);blades.frustumCulled=false;body.add(blades)
+ const matrix=new T.Matrix4()
+ function update(time,bank=0){
+  body.rotation.z=bank
+  for(let i=0;i<shared.rotors.length;i++){
+   const {x,z,sign}=shared.rotors[i]
+   for(let blade=0;blade<2;blade++){
+    matrix.makeRotationY(time*24*sign+i+blade*Math.PI/2).setPosition(x,.54,z)
+    blades.setMatrixAt(i*2+blade,matrix)
+   }
+  }
+  blades.instanceMatrix.needsUpdate=true
+ }
+ update(0)
+ return {root,update}
+}
+
+// Temporary two-bone hold on the existing rigs. The supplied clip can replace this.
+function applyDayDronePose(T,hero,x,y,bank=0){
+ let rig=dayDroneRigs.get(hero)
+ if(!rig){
+  const find=name=>{
+   const index=hero.model.nodes.findIndex(node=>node.name.endsWith(':'+name))
+   return hero.stage.getObjectByName('mx'+index)
+  }
+  const arms=['Left','Right'].map((side,i)=>({
+   side:i*2-1,upper:find(side+'Arm'),elbow:find(side+'ForeArm'),hand:find(side+'Hand')
+  })).filter(arm=>arm.upper&&arm.elbow&&arm.hand)
+  const v=()=>new T.Vector3()
+  rig={arms,shoulder:v(),elbow:v(),wrist:v(),target:v(),direction:v(),pole:v(),bend:v(),
+   from:v(),to:v(),delta:new T.Quaternion(),rotation:new T.Quaternion(),inverse:new T.Quaternion()}
+  dayDroneRigs.set(hero,rig)
+ }
+ const {shoulder,elbow,wrist,target,direction,pole,bend,from,to,delta,rotation,inverse}=rig
+ function aim(bone,child,origin,destination){
+  child.getWorldPosition(from).sub(origin).normalize()
+  to.copy(destination).sub(origin).normalize()
+  delta.setFromUnitVectors(from,to)
+  bone.getWorldQuaternion(rotation)
+  bone.parent.getWorldQuaternion(inverse).invert()
+  bone.quaternion.copy(inverse.multiply(delta).multiply(rotation))
+  bone.updateWorldMatrix(true,true)
+ }
+ for(const arm of rig.arms){
+  arm.upper.getWorldPosition(shoulder);arm.elbow.getWorldPosition(elbow);arm.hand.getWorldPosition(wrist)
+  const upper=elbow.distanceTo(shoulder),lower=wrist.distanceTo(elbow)
+  if(upper<.001||lower<.001)continue
+  const handGap=arm.side*.235
+  target.set(x+handGap*Math.cos(bank),y+dayDroneGripOffset+handGap*Math.sin(bank),-.02)
+  direction.copy(target).sub(shoulder)
+  const reach=Math.min(upper+lower-.002,Math.max(Math.abs(upper-lower)+.002,direction.length()))
+  direction.normalize()
+  pole.set(arm.side*.75,0,.65).addScaledVector(direction,-pole.dot(direction)).normalize()
+  const along=(upper*upper-lower*lower+reach*reach)/(2*reach)
+  bend.copy(shoulder).addScaledVector(direction,along)
+   .addScaledVector(pole,Math.sqrt(Math.max(0,upper*upper-along*along)))
+  target.copy(shoulder).addScaledVector(direction,reach)
+  aim(arm.upper,arm.elbow,shoulder,bend)
+  arm.elbow.getWorldPosition(elbow)
+  aim(arm.elbow,arm.hand,elbow,target)
+ }
+}
+
+;
 const T=THREE, $=id=>document.getElementById(id), main=document.querySelector('main')
 const gameAudio=createGameAudio(sfxAssets)
 const menuTracks=['menu_music_1','menu_music_2','menu_music_3']
@@ -3645,24 +3884,25 @@ const wordmark=`<svg class="wordmark" viewBox="0 0 584 58" aria-hidden="true">
 // Build the visible streets by their world index, independent of the recycled gameplay tracks.
 const nightMap=1,netMap=2
 const mapNames=['Endless City','Night Circuit','NET'],sceneryLimit=6,mapScenery=mapNames.map(()=>new Map())
+const dayStreetCache=new Map(),dayStreetFeatures=[1,2,4,0,3,5],dayStreetHistory=[]
 const mapDetails=['Day · Clear · Manholes','Night · Rain · Puddles','Cyberspace · Grid · Manholes']
 let mapIndex=0,night=false,net=false,sceneryCache=mapScenery[0],rain,runOpening=0,lastPlayedOpening=0
-function sceneryFor(n,index=mapIndex){
- const variant=n%sceneryLimit,cache=mapScenery[index]
+function sceneryFor(n,index=mapIndex,dayFeatures=false){
+ const variant=n%sceneryLimit,cache=dayFeatures?dayStreetCache:mapScenery[index]
  if(!cache.has(variant)){
   const scenery=index===netMap?sceneryFor(variant,0).clone(true):new T.Group()
   if(index===netMap)netArt.apply(scenery,true)
-  else scenery.userData.zones=art.build(group(scenery),scenery,variant,index===nightMap)
+  else scenery.userData.zones=art.build(group(scenery),scenery,variant,index===nightMap,dayFeatures?dayStreetFeatures[variant]:0)
   cache.set(variant,scenery)
  }
  return cache.get(variant)
 }
-function prepareScenery(cache=sceneryCache){
- if(typeof requestIdleCallback!=='function'||sceneryCache.size===sceneryLimit)return
+function prepareScenery(cache=mapIndex===0?dayStreetCache:sceneryCache){
+ if(typeof requestIdleCallback!=='function'||cache.size===sceneryLimit)return
  requestIdleCallback(()=>{
-  if(cache!==sceneryCache)return
+  if(cache!==(mapIndex===0?dayStreetCache:sceneryCache))return
   const next=Array.from({length:sceneryLimit},(_,i)=>i).find(i=>!sceneryCache.has(i))
-  if(next!==undefined){sceneryFor(next);prepareScenery(cache)}
+  if(next!==undefined){sceneryFor(next,mapIndex,mapIndex===0);prepareScenery(cache)}
  })
 }
 // Block glyph outlines become solid, bevelled collectibles with distinct edge material.
@@ -3788,6 +4028,41 @@ function street(k){
  const busSize=yellowBus.geometry.boundingBox.getSize(new T.Vector3())
  let roofVersion=-1
  const roofCache=[]
+ const dayRoof=new T.Group(),dayPieces=Array.from({length:6},()=>new Map())
+ let dayRamp,dayArrow
+ function buildDayRoof(roof){
+  if(dayRoof.parent!==p){p.clear();p.add(dayRoof);roofVersion=-1}
+  const piece=(parent,x,y,z,w,h,d,m,g)=>prop(parent,x,y,z,w,h,d,m,g)
+  dayRamp??=piece(dayRoof,x,H/2,0,1.94,H,8,props.ramp,ramp)
+  dayArrow??=piece(dayRoof,x,H+.008,0,1,1.32,1,props.roofArrow[Math.sign(exit-lane)],railPlane)
+  dayArrow.rotation.x=-Math.PI/2
+  dayRamp.position.z=-roof.start-4
+  dayArrow.position.z=-roof.gap+1.2
+  dayRoof.clear()
+  dayRoof.add(dayRamp,dayArrow)
+  for(const [i,kind] of roof.kinds.entries()){
+   const length=i===0?8:roof.length,roadLane=i===0?lane:exit
+   const key=kind+'-'+length
+   let module=dayPieces[i].get(key)
+   if(!module){
+    module=new T.Group()
+    dayPieces[i].set(key,module)
+    if(kind===0){
+     const overlap=i===0?.56:0
+     piece(module,0,0,overlap/2,2.44/busSize.x,H/busSize.y,(length+overlap)/busSize.z,yellowBus.material,yellowBus.geometry)
+    }else{
+     const material=['','crate','steel',art.mat('crate',0x789592),art.mat('steel',0xbf784e)][kind]
+     piece(module,0,H/2,0,1.88,H,length,material)
+     if(kind===3)for(const side of [-1,1]){
+      piece(module,side*.947,H*.65,0,.026,.13,length*.86,'hazard')
+     }
+    }
+    batch(module)
+   }
+   module.position.set(roadLane*2,0,i===0?-roof.start-12:-roof.secondStart-length*(i-.5))
+   dayRoof.add(module)
+  }
+ }
  function buildRoof(n){
   const version=n%3
   if(version===roofVersion)return
@@ -3872,10 +4147,11 @@ function street(k){
  pool.push(items[items.length-1])
  }
  function populate(n){
- buildRoof(n)
+ const plan=mapIndex===0&&runOpening>0?dayLayout(n,lane,exit,runOpening):layout(n,lane,exit,night,runOpening)
+ if(plan.roof)buildDayRoof(plan.roof)
+ else buildRoof(n)
  for(const o of pool)o.a.visible=false
  items.splice(firstObstacle)
- const plan=layout(n,lane,exit,night,runOpening)
  // Keep the reserved lanes and encounters from the validated layout.
  // Alternate the parked mopeds and cycle gate artwork across visited rows.
  for(const [l,at,type] of plan.blocks){
@@ -3883,10 +4159,22 @@ function street(k){
  }
  for(const o of items)if(o.arc){
   const u=o.phase,flight=2*jumpV/gravity,time=u*flight
-  const start=o.arc===1?30-airtimePace(n*L+30)*flight/2:34.6
+  const trolley=plan.blocks.find(block=>block[2]===9)?.[1]??30
+  const start=o.arc===1?trolley-airtimePace(n*L+trolley)*flight/2:plan.roof?plan.roof.gap-1.4:34.6
   o.d=start+airtimePace(n*L+start)*time
   o.y=(o.arc===2?H:0)+jumpV*time-gravity*time*time/2
   o.l=o.arc===1?exit:lane+(exit-lane)*clamp01((u-.15)/.34)
+ }
+ for(const o of items)if(o.home){
+  Object.assign(o,o.home)
+  if(!plan.pickups)continue
+  if(o.energy)o.d=plan.pickups.energy
+  else if(o.reward)o.d=plan.pickups.reward
+  else if(o.life)o.d=plan.pickups.life
+  else if(o.l===safe&&o.d>=24)o.d+=plan.pickups.coins-24
+  else if(o.l===lane&&o.d>=20){o.d+=plan.roof.start-20}
+  else if(o.l===exit&&o.y===H)o.d+=plan.roof.secondStart-40
+  else if(o.value===0)o.d=Math.min(65,plan.roof.end+3)
  }
  return plan
  }
@@ -3942,9 +4230,13 @@ function street(k){
   items.push({a:visual,reward,l:safe,d:at,y:0})
  }
  const firstObstacle=items.length
+ for(const o of items)if(!o.arc)o.home={l:o.l,d:o.d,y:o.y}
  return {root,items,lane,exit,k,populate,p,star}
 }
 const tracks=[0,1,2].map(street)
+const dayDrone=createDayDrone(T)
+scene.add(dayDrone.root);dayDrone.root.visible=false
+let droneRide=0,droneRelease=-Infinity,droneReleaseX=0,droneReleaseY=0
 const heroes=[
  {name:'Alexa',model:mixamoModel},{name:'Jake',model:jakeModel},
  {name:'Pinky',model:pinkyModel},{name:'Quaker',model:quakerModel}
@@ -4116,7 +4408,13 @@ function pickupTint(item){
  return item.reward==='magnet'?magnetBlue:rewardColors[item.reward]
 }
 function place(t,n){
- const scenery=sceneryFor(n+runOpening)
+ const variedDay=mapIndex===0&&runOpening>0
+ const historySlot=n%sceneryLimit
+ const variant=variedDay?choose(dayStreetFeatures.map((_,i)=>i).filter(i=>
+  i!==dayStreetHistory[historySlot]&&(!dayStreetCache.has(i)||!tracks.some(track=>track.scenery===dayStreetCache.get(i)))
+ )):n+runOpening
+ if(variedDay)dayStreetHistory[historySlot]=variant
+ const scenery=sceneryFor(variant,mapIndex,variedDay)
  if(t.scenery!==scenery){
   if(t.scenery)t.root.remove(t.scenery)
   t.root.add(scenery);t.scenery=scenery
@@ -4326,7 +4624,7 @@ function clearLetters(){
  for(const flight of letterFlights){flight.started=null;flight.label.hidden=true;flight.slot.className=''}
 }
 function canStartNitro(){
- return count===fullWord&&nitro===0&&letterFlights.every(flight=>flight.started===null)
+ return count===fullWord&&nitro===0&&droneRide===0&&letterFlights.every(flight=>flight.started===null)
 }
 function lettersLocked(){return nitro>0||count===fullWord}
 function refreshRouteLetters(){
@@ -4418,6 +4716,7 @@ function reset(startMode='start',opening){
  if(slide>0)gameAudio.stop('08_slide')
  showGo=startMode!=='run'
  boost=boostType=nitro=showcaseTime=safeTime=0
+ droneRide=0;droneRelease=-Infinity;dayDrone.root.visible=false
  lives=1
  coins=rawCoins=starCoinMark=magnet=multiplierTime=rewardTime=rewardPriority=0
  multiplier=1;lastStarSpawn=-Infinity;nextCoinMilestone=1000
@@ -4438,6 +4737,7 @@ function reset(startMode='start',opening){
  if(runOpening>0)tracks.push(...tracks.splice(0,(runOpening-1)%tracks.length))
  if(Math.random()<.5)tracks.push(tracks.splice(1,1)[0])
  gateCursor=vanCursor=0
+ dayStreetHistory.length=0
  tracks.forEach(place)
  refreshRouteLetters()
  panel(startMode==='countdown'?'intro':startMode)
@@ -4489,6 +4789,7 @@ function action(a){
  if(mode==='intro')return
  if(mode==='pause'){panel('run');return}
  if(a==='pause'){gameAudio.play('01_menu_click');panel('pause')}
+ else if(droneRide>0){if(typeof a==='number')lane=Math.max(-1,Math.min(1,lane+a))}
  else if(a==='jump')buffer=.17
  else if(a==='slide'){
  if(slide>0)gameAudio.stop('08_slide')
@@ -4499,11 +4800,32 @@ function action(a){
 function current(pos){return tracks.find(t=>t.n===Math.floor(pos/L))}
 function ground(pos,px){
  const t=current(pos),u=pos%L
+ const roof=t?.plan.roof
+ if(roof){
+  if(u>=roof.start&&u<=roof.gap&&Math.abs(px-t.lane*2)<=1)return Math.min(H,(u-roof.start)*.3)
+  if(u>=roof.secondStart&&u<=roof.end&&Math.abs(px-t.exit*2)<=1)return H
+  return 0
+ }
  if(u<20||u>48||(u>36&&u<40))return 0
  if(Math.abs(px-(u<=36?t.lane:t.exit)*2)>1)return 0
  return Math.min(H,(u-20)*.3)
 }
 function note(txt){$('notice').textContent=txt;msg=1.15}
+function catchDayDrone(){
+ if(mapIndex!==0||y<H+.28)return
+ const track=current(d),drone=track.plan.drone
+ if(!drone||drone.used||Math.abs(d-track.n*L-drone.at)>.92||Math.abs(x-drone.lane*2)>.72)return
+ drone.used=true;droneRide=dayDroneDuration;speed=routeMaxSpeed
+ buffer=slide=pressure=0
+ celebrate('DRONE RIDE · '+secondsLeft(droneRide),'rare',3,1.3)
+}
+function releaseDayDrone(){
+ droneRide=0;droneRelease=age;droneReleaseX=x;droneReleaseY=y
+ lane=current(d).plan.safe
+ safeTime=Math.max(safeTime,1.25)
+ v=2.4
+ chase.recover(d,age)
+}
 // Keep the distance profile for jump arcs. Only the time spent in flight changes.
 const cruise=(pos,points)=>Math.min(16,pace(pos)+.25*Math.floor(points/100))
 function tick(dt){
@@ -4520,7 +4842,7 @@ function tick(dt){
   nitro=Math.max(0,nitro-dt)
   if(nitro<=1e-8){nitro=0;finishNitro()}
  }
- const target=nitro>0?routeMaxSpeed:cruise(d,pacePoints)*(boost>0?1.25:1)
+ const target=nitro>0||droneRide>0?routeMaxSpeed:cruise(d,pacePoints)*(boost>0?1.25:1)
  const acceleration=nitro>0?22:boost>0?11:3
  speed+=Math.max(-7*dt,Math.min(target-speed,dt*acceleration))
  const tempo=Math.max(1,speed/12)
@@ -4544,9 +4866,26 @@ function tick(dt){
  updateStars()
  const nx=moveAcross(dt,tempo)
  lean+=(turn-lean)*(1-Math.exp(-dt*20))
+ if(droneRide>0){
+  x=nx;recordTrail()
+  const track=current(d)
+  let clearance=H
+  for(const item of track.items){
+   if(item.type!==undefined&&item.l===lane&&Math.abs(track.n*L+item.d-d)<15)clearance=Math.max(clearance,item.height)
+  }
+  const targetHeight=dayDroneFlightHeight(d,dayDroneDuration-droneRide,clearance)
+  y+=(targetHeight-y)*(1-Math.exp(-dt*6))
+  v=0;pressure=0;safeTime=Math.max(safeTime,.18)
+  droneRide=Math.max(0,droneRide-dt)
+  if(droneRide<1e-8)releaseDayDrone()
+  return
+ }
  if(ground(d,nx)>y+.14){
   if(safeTime>0)lane=Math.round(x/2)
-  else{fail(d%L>=39&&d%L<=41?'roof':'impact');return}
+  else{
+   const roof=current(d).plan.roof,edge=roof?.secondStart??40
+   fail(Math.abs(d%L-edge)<=1?'roof':'impact');return
+  }
  }
  if(ground(d,nx)<=y+.14)x=nx
  recordTrail();v-=gravity*flightDt;y+=v*flightDt
@@ -4563,6 +4902,8 @@ function tick(dt){
    nextSlideDust=age+.07
   }
  }
+ catchDayDrone()
+ if(droneRide>0)return
  const footstep=Math.floor(d/2.075)
  if(footstep!==lastFootstep){
   lastFootstep=footstep
@@ -4704,14 +5045,28 @@ function draw(){
  const dt=Math.max(0,age-poseTime),f=clamp01(elapsed/.77)
  const poseFailure=failure==='puddle'?'hole':failure
  const landing=landingTime>0&&!failure?landingStrength*Math.sin(Math.PI*(1-landingTime/landingDuration)**.58):0
- pose({x,y,v,d:distance,slide:Math.min(1,slide*12),slideLeft:slide,landing,slow,lean,turn,dodge:true,grounded:y<=ground(d,x)+.02,failure:poseFailure,f,age,dt})
+ pose({x,y,v:droneRide>0?.8:v,d:distance,slide:Math.min(1,slide*12),slideLeft:slide,landing,slow,lean,turn,dodge:true,grounded:droneRide===0&&y<=ground(d,x)+.02,failure:poseFailure,f,age,dt})
+ const bank=lean*-.16
+ if(droneRide>0)applyDayDronePose(T,hero,x,y,bank)
+ const hover=tracks.find(t=>t.plan.drone&&!t.plan.drone.used&&t.n*L+t.plan.drone.at>=d-2&&t.n*L+t.plan.drone.at<d+60)
+ const released=age-droneRelease
+ dayDrone.root.visible=mapIndex===0&&(droneRide>0||released<1||Boolean(hover))
+ if(dayDrone.root.visible){
+  if(droneRide>0)dayDrone.root.position.set(x,y+dayDroneGripOffset,0)
+  else if(released<1)dayDrone.root.position.set(droneReleaseX+released*4,droneReleaseY+dayDroneGripOffset+released*3,-released*18)
+  else dayDrone.root.position.set(hover.plan.drone.lane*2,H+dayDroneGripOffset+.62+Math.sin(age*3)*.10,distance-hover.n*L-hover.plan.drone.at)
+  dayDrone.update(age,droneRide>0?bank:0)
+ }
+ $('drone-time').hidden=droneRide<=0
+ if(droneRide>0)$('drone-time').textContent='DRONE '+secondsLeft(droneRide)
  const orbit=clamp01(1-countdown/introLength)
  chase({distance,age,trailX,trailLean,pressure,caught:failure==='caught'?f:0,ground,night,net})
+ if(droneRide>0)chase.actor.visible=false
  poseTime=age
  shadow.position.set(x+.29,ground(d,x)+.02,.37)
  shadow.visible=poseFailure!=='hole'&&!net
  // Follow the surface, never the jump apex. Bridge undersides are above 8 m.
- const base=Math.min(H,y,Math.max(ground(d,x),camY))
+ const base=droneRide>0?Math.max(0,y-.45):Math.min(H,y,Math.max(ground(d,x),camY))
  camY+=(base-camY)*(1-Math.exp(-dt*9))
  // A critically damped follow spring keeps both position and velocity continuous.
  const offset=camX-x,decay=Math.exp(-dt*8),drift=(camVX+8*offset)*dt
@@ -4740,7 +5095,7 @@ function draw(){
  $('score').textContent=String(score)
  $('coins').textContent=String(coins)
  const multiplierHud=$('multiplier-status'),rewardBanner=$('reward-pop')
- $('power-status').hidden=magnet<=0&&multiplierTime<=0
+ $('power-status').hidden=magnet<=0&&multiplierTime<=0&&droneRide<=0
  $('magnet-edge').hidden=magnet<=0
  $('magnet-status').hidden=magnet<=0;multiplierHud.hidden=multiplierTime<=0
  if(magnet>0){
