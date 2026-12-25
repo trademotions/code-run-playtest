@@ -970,12 +970,11 @@ function layout(n,entry,exit,night=false,opening=0){
  return {blocks,route,safe,breather}
 }
 
-function dayLayout(n,entry,exit,opening){
- const base=layout(n,entry,exit,false,opening)
+function variedLayout(n,entry,exit,opening,night=false){
  // Retain the five tested opening encounters.
- if(n===0)return base
+ if(n===0)return layout(n,entry,exit,night,opening)
  const lanePattern=(lane,type)=>lanes.map(l=>l===lane?type:'.').join('')
- const {safe,breather}=base
+ const safe=lanes.find(l=>l!==entry&&l!==exit),breather=n%4===3
  const rampStart=choose([16,20,24])
  const chainCount=choose(breather||rampStart===24?[1,2]:rampStart===16?[1,2,3,4,5]:[1,2,3])
  const secondStart=rampStart+20
@@ -985,7 +984,7 @@ function dayLayout(n,entry,exit,opening){
   roof.kinds.push(choose([0,1,2,3,4,5,6].filter(kind=>kind!==roof.kinds.at(-1))))
  }
  const openingPattern=choose((n>=4&&!breather?hard:easy).filter(pattern=>pattern[safe+1]==='.'))
- const traffic=(n+Math.floor(Math.random()*2))%2===0?'3':'4'
+ const traffic=n>=3&&!breather&&Math.random()<.30?'B':(n+Math.floor(Math.random()*2))%2===0?'3':'4'
  const riderAt=roof.gap+choose([4,6,8])
  const trolleyAt=choose([23,25,27,29])
  const vehicleAt=choose([riderAt+10,riderAt+12,riderAt+14].filter(at=>at<=62))
@@ -998,7 +997,7 @@ function dayLayout(n,entry,exit,opening){
  ]
  // Traffic and roof geometry stay on the two lanes outside the through-route.
  const route=verifyRoute(rows,entry,exit,true)
- if(!route)return base
+ if(!route)return layout(n,entry,exit,night,opening)
  const blocks=rows.flatMap(({at,pattern})=>lanes.flatMap(l=>pattern[l+1]==='.'?[]:[[l,at,parseInt(pattern[l+1],16)]]))
  const energy=choose([35,39,43,47,51,55,59])
  const pickups={
@@ -1752,7 +1751,7 @@ function districtFixtures(T){
 
 ;
 // Street-local industrial towers, service catwalks and road bridges.
-function skyline(p,box,round,labels,variant,fixture,roadBridge){
+function skyline(p,box,round,labels,variant,fixture,roadBridge,bridgeLights){
  const ink=0x20344b,steel=0x52718b,edge=0x9abbcf,white=0xe6edf2
  const glass=0x29ddf4,blue=0x4c8eb4,yellow=0xffce16
  const B=(...args)=>box(p,...args)
@@ -1879,13 +1878,16 @@ function skyline(p,box,round,labels,variant,fixture,roadBridge){
  }
  function driveableSpan({start,end,kind}){
   const length=end-start,center=-(start+end)/2,panel=kind==='panel'
-  const beamX=3.54,railX=3.37,beam=panel?ink:steel,trim=panel?white:edge
+  const beamX=3.54,railX=3.37,beam=panel?ink:steel
+  const trim=bridgeLights?0x64789b:panel?white:edge
+  const railLight=side=>bridgeLights?(side<0?bridgeLights.cyan:bridgeLights.pink):glass
   const at=t=>-(start+t*length)
   // Structural edge girders, transparent railings and in-water supports.
   for(const side of [-1,1]){
    B(side*beamX,-.48,center,.68,.94,length,beam)
    B(side*railX,.98,center,.14,.12,length,trim)
    B(side*railX,.44,center,.10,.10,length,ink)
+   if(bridgeLights)B(side*(railX-.075),.94,center,.030,.055,length,railLight(side))
    for(let i=0;i<=10;i++)B(side*railX,.48,at(i/10),.12,.96,.15,beam)
    for(const t of [.29,.71]){
     B(side*2.75,-3.02,at(t),1.26,5.25,1.63,'concrete')
@@ -1894,7 +1896,9 @@ function skyline(p,box,round,labels,variant,fixture,roadBridge){
   }
   for(const t of [.29,.71])B(0,-1.15,at(t),7.52,.47,1.14,ink)
   if(panel){
-   const campaigns=['VOLT ZERO','ORBIT TICKETS','LIME DRIVE','CHROME FM']
+   const campaigns=bridgeLights?
+    ['CANAL FM','LUNAR FERRY','NOVA AQUATICS','NIGHT TRANSIT','AFTER HOURS','NEON WAVE']:
+    ['VOLT ZERO','ORBIT TICKETS','LIME DRIVE','CHROME FM']
    // The display frames leave the sky and most of the view over the canal open.
    for(const [frame,t] of [.07,.49,.89].entries()){
     const z=at(t)
@@ -1902,18 +1906,20 @@ function skyline(p,box,round,labels,variant,fixture,roadBridge){
     for(const side of [-1,1]){
      const x=side*beamX
      B(x,3.69,z,.55,7.38,.85,beam)
-     B(x,3.6,z+.465,.10,5.05,.08,glass)
+     B(x,3.6,z+.465,.10,5.05,.08,railLight(side))
      B(side*3.7,6.37,z,.71,2.2,.96,trim)
      const slot=side>0?1:0,seed=variant*3+frame*2+slot
      const signX=side*1.83
      B(signX,6.84,z,3.24,1.50,.72,beam)
-     if(labels)sign(labels,campaigns[seed%campaigns.length],signX,6.84,z+.37,3.10,1.31,
-      {style:(frame+slot+2)%6,accent:side<0?'#64eeff':'#fe84c4',kind:'banner',illustrated:true,seed})
+     const title=campaigns[seed%campaigns.length]
+     const style={style:(frame+slot+2)%6,accent:side<0?'#64eeff':'#fe84c4',kind:'banner',illustrated:true,seed}
+     if(bridgeLights)bridgeLights.display(title,signX,6.84,z+.37,3.10,1.31,{...style,motion:1+(frame+slot)%2})
+     else if(labels)sign(labels,title,signX,6.84,z+.37,3.10,1.31,style)
     }
    }
    for(const side of [-1,1])for(const t of [.22,.63]){
     B(side*beamX,1.35,at(t),.40,1.45,3.14,beam)
-    B(side*3.33,1.95,at(t),.09,.11,2.90,glass)
+    B(side*3.33,1.95,at(t),.09,.11,2.90,railLight(side))
    }
   }else{
    const segments=5,rise=5.86,step=length/segments
@@ -1922,7 +1928,7 @@ function skyline(p,box,round,labels,variant,fixture,roadBridge){
     for(let i=0;i<=segments;i++){
      const z=at(i/segments)
      B(side*beamX,3.75,z,.39,7.5,.45,beam)
-     B(side*beamX,1.04,z+.24,.25,.18,.07,yellow)
+     B(side*beamX,1.04,z+.24,.25,.18,.07,bridgeLights?railLight(side):yellow)
      if(i===segments)continue
      B(side*beamX,4.26,z-step/2,.27,Math.hypot(step,rise),.28,trim)
       .rotation.x=(i%2===0?1:-1)*Math.atan2(step,rise)
@@ -1934,8 +1940,8 @@ function skyline(p,box,round,labels,variant,fixture,roadBridge){
     for(const x of [-2.65,2.65])B(x,7.14,z,.66,.08,.28,glass)
    }
    const z=at(0)+.225
-   if(labels)sign(labels,'CANAL CROSSING',0,7.42,z,3.24,.39,
-    {style:4,accent:'#ffe075',kind:'bridge',seed:variant})
+   if(labels)sign(labels,bridgeLights?'NIGHT CROSSING':'CANAL CROSSING',0,7.42,z,3.24,.39,
+    {style:4,accent:bridgeLights?'#77dcff':'#ffe075',kind:'bridge',seed:variant})
   }
  }
  const firstZ=-16-(variant%3)*2,firstY=9.25+(variant%2)*.5
@@ -2164,17 +2170,20 @@ function makeDistrict(T){
   mesh.userData.ad=ad
   return mesh
  }
- function addNightStreet(B,labels,variant,ad){
+ function addNightStreet(B,labels,variant,ad,roadBridge){
   const span=12,wireCount=6,step=span/wireCount
+  const besideStreet=(near,far=near)=>!roadBridge||far<=roadBridge.start||near>=roadBridge.end
   for(const s of [-1,1]){
    const offset=s>0?1:0,cableX=s*3.47
    for(let i=0;i<6;i++){
     const z=-i*span
+    if(!besideStreet(-z))continue
     // The following district supplies the terminal pole at the 72 m seam.
     B(cableX,.34,z,.28,.32,.28,'steel')
     B(cableX,3.38,z,.14,6.08,.14,navy)
     B(cableX,6.18,z,.28,.08,.23,'steel')
     B(cableX,1.08,z,.155,.14,.155,lamp(0x4ca9f9))
+    if(!besideStreet(-z,-z+span))continue
     for(const [delta,height,drop] of [[-.09,6.21,.78],[.10,5.91,1.02]]){
      const x=cableX+s*delta
      B(x,height,z,.105,.15,.13,'steel')
@@ -2198,6 +2207,7 @@ function makeDistrict(T){
    }
    for(let i=0;i<3;i++){
     const z=-6-i*24-offset*6,x=s*3.96,y=3.90+(i%2)*.22
+    if(!besideStreet(-z))continue
     const campaign=ad(18+i*2+offset)
     // Perpendicular advertising flags remain readable from the running camera.
     B(x+s*.37,y+.45,z-.13,1.27,.09,.13,navy)
@@ -2215,7 +2225,7 @@ function makeDistrict(T){
    else a.material=typeof m==='string'?mat(m):typeof m==='number'?mat('',m):m
    return a
   }
-  const kind=night?null:features&2?'truss':features&4?'panel':null
+  const kind=features&2?'truss':features&4?'panel':null
   const roadBridge=kind?{kind,start:16,end:56}:null
   const streetLength=72,roadWidth=6.4
   const asphalt=mat(night?'wetRoad':'asphalt',0xffffff,false)
@@ -2225,7 +2235,7 @@ function makeDistrict(T){
    labels.userData.roadBridge=roadBridge
    prepareCanalMap()
    B(0,-.36,center,roadWidth,.24,length,'steel')
-   B(0,-5.7,center,70,.15,length,mat('canal',0xffffff,false))
+   B(0,-5.7,center,70,.15,length,mat('canal',night?0x566394:0xffffff,false))
    for(const z of [-start,-end]){
     B(0,-2.85,z,70,5.7,.35,'concrete')
     B(0,-.18,z,roadWidth,.32,.6,'steel')
@@ -2275,7 +2285,7 @@ function makeDistrict(T){
     const front=([2,3,5].includes(zone)?5.58:4.96)+[0,.21,.46][(bay+opposite)%3]
     const profile=(bay+opposite+variant+Math.floor(variant/2))%3,upper=profile===0?7.4:profile===1?8.2:7.7
     const signStyle=(bay+2*opposite+Math.floor(variant/2))%6
-    const transitShelter=!night&&(features&1)&&i===(roadBridge?7:2+variant%4)&&opposite===variant%2
+    const transitShelter=(features&1)&&i===(roadBridge?7:2+variant%4)&&opposite===variant%2
     const brand=transitShelter?'CIRCUIT TRANSIT':
      zone===4&&kit===1&&(bay+opposite)%2===0?'CITY TRANSIT':storefronts[zone][kit]
     bays.push({side:s,bay,kind:transitShelter?'TRANSIT SHELTER':names[zone][kit],color:scheme.trim,profile,brand,signStyle})
@@ -2334,7 +2344,8 @@ function makeDistrict(T){
     for(const d of [-3.79,3.79])side(front-.12,1.96,d,.46,3.62,.42,'concrete')
     if(transitShelter){
      const curb=Math.max(front-1.6,3.45),depth=front-curb
-     fitting('stopGlass',front-.34,1.66,0,.18,2.77,6.45)
+     if(night)side(front-.34,1.66,0,.18,2.77,6.45,mat('nightGlass',0x91acd2,false))
+     else fitting('stopGlass',front-.34,1.66,0,.18,2.77,6.45)
      side(curb+depth*.39,3.34,0,depth*1.12,.24,7.18,'steel')
      side(curb-.07,3.30,0,.13,.33,7.23,navy)
      for(const d of [-2.30,0,2.30])side(curb+.36,3.192,d,.48,.034,1.24,lamp(0xa9f5ff))
@@ -2502,11 +2513,16 @@ function makeDistrict(T){
     }
    }
   }
-  skyline(p,(parent,x,y,z,w,h,d,c,g)=>B(x,y,z,w,h,d,c===0x29ddf4?lamp(night?0x4ca9f9:c):c,g),round,labels,variant,fixture,roadBridge)
+  const bridgeLights=night&&roadBridge?{
+   cyan:lamp(0x43d8ff),pink:lamp(0xf66cce),
+   display:(title,x,y,z,w,h,style)=>adSign(labels,{...style,title},x,y,z,w,h)
+  }:null
+  skyline(p,(parent,x,y,z,w,h,d,c,g)=>B(x,y,z,w,h,d,c===0x29ddf4?lamp(night?0x4ca9f9:c):c,g),round,labels,variant,fixture,roadBridge,bridgeLights)
   if(night){
-   addNightStreet(B,labels,variant,ad)
+   addNightStreet(B,labels,variant,ad,roadBridge)
    for(const [i,s] of [[0,-1],[1,1],[2,variant%2===0?-1:1]]){
     const z=-10-24*i,y=8.6+(variant+i)%3,x=s*3.35
+    if(roadBridge&&-z+2.65>roadBridge.start&&-z-2.65<roadBridge.end)continue
     B(x+s*.11,y,z,.22,2.36,5.3,navy)
     const campaign=ad(24+i)
     const display=adSign(labels,campaign,x-s*.01,y,z,5.1,2.17)
@@ -3289,6 +3305,7 @@ function paintStreetSign(canvas,{title,style=0,accent,id='',seed=0,kind='main',i
 // The packed meshes face +Z. Lamp profiles line up with the supplied front textures.
 const vehicleHeadlightProfiles={
  bus:{spacing:.522,offset:.009,height:.461,radius:[.066,.034],tilt:.29,front:[2.16,2.26],color:0xb1dcff},
+ van:{spacing:.68,offset:0,height:.62,radius:[.15,.095],tilt:0,front:[1.36,1.66],color:0xffe6b5},
  moped:{spacing:0,offset:.008,height:.884,radius:[.142,.052],tilt:0,front:[.365,.424],color:0xffbd70}
 }
 
@@ -4106,27 +4123,27 @@ const wordmark=`<svg class="wordmark" viewBox="0 0 584 58" aria-hidden="true">
 // Build the visible streets by their world index, independent of the recycled gameplay tracks.
 const nightMap=1,netMap=2
 const mapNames=['Endless City','Night Circuit','NET'],sceneryLimit=6,mapScenery=mapNames.map(()=>new Map())
-const dayStreetCache=new Map(),dayStreetFeatures=[1,0,0,0,1,1,2,4],dayStreetHistory=[]
+const featuredScenery=mapNames.map(()=>new Map()),streetFeatures=[1,0,0,0,1,1,2,4],streetHistory=[]
 const bridgeInterval=9
 const mapDetails=['Day · Clear · Manholes','Night · Rain · Puddles','Cyberspace · Grid · Manholes']
 let mapIndex=0,night=false,net=false,sceneryCache=mapScenery[0],rain,runOpening=0,lastPlayedOpening=0
-function sceneryFor(n,index=mapIndex,dayFeatures=false){
- const variant=dayFeatures?n:n%sceneryLimit,cache=dayFeatures?dayStreetCache:mapScenery[index]
+function sceneryFor(n,index=mapIndex,featured=false){
+ const variant=featured?n:n%sceneryLimit,cache=(featured?featuredScenery:mapScenery)[index]
  if(!cache.has(variant)){
-  const scenery=index===netMap?sceneryFor(variant,0).clone(true):new T.Group()
+  const scenery=index===netMap?sceneryFor(variant,0,featured).clone(true):new T.Group()
   if(index===netMap)netArt.apply(scenery,true)
-  else scenery.userData.zones=art.build(group(scenery),scenery,variant,index===nightMap,dayFeatures?dayStreetFeatures[variant]:0)
+  else scenery.userData.zones=art.build(group(scenery),scenery,variant,index===nightMap,featured?streetFeatures[variant]:0)
   cache.set(variant,scenery)
  }
  return cache.get(variant)
 }
-function prepareScenery(cache=mapIndex===0?dayStreetCache:sceneryCache){
- const isDay=cache===dayStreetCache,limit=isDay?dayStreetFeatures.length:sceneryLimit
+function prepareScenery(index=mapIndex){
+ const cache=featuredScenery[index],limit=streetFeatures.length
  if(typeof requestIdleCallback!=='function'||cache.size===limit)return
  requestIdleCallback(()=>{
-  if(cache!==(mapIndex===0?dayStreetCache:sceneryCache))return
+  if(index!==mapIndex)return
   const next=Array.from({length:limit},(_,i)=>i).find(i=>!cache.has(i))
-  if(next!==undefined){sceneryFor(next,mapIndex,isDay);prepareScenery(cache)}
+  if(next!==undefined){sceneryFor(next,index,true);prepareScenery(index)}
  })
 }
 // Block glyph outlines become solid, bevelled collectibles with distinct edge material.
@@ -4179,10 +4196,12 @@ const transport=transportModels.map((model,i)=>{
   width:Math.min(.94,Math.max(-bounds.min.x,bounds.max.x)+.20)}
 })
 const mopeds=transport.slice(0,3),yellowBus=transport[3],vans=transport.slice(4)
+const movingVans=vans.map(van=>({...van,material:van.material.clone()}))
 const dayBuses=new Map([[0,yellowBus],...busPaintTextures.map((texture,i)=>[
  i+5,{geometry:yellowBus.geometry,material:vehicleMaterial(texture)}
 ])])
 const headlightIntensity=[installVehicleHeadlights(T,mopeds[2],'moped'),
+ ...movingVans.map(van=>installVehicleHeadlights(T,van,'van')),
  ...Array.from(dayBuses.values(),bus=>installVehicleHeadlights(T,bus,'bus'))]
 const trolleyPaints=[0xf1ad26,0x33b59d,0x416ec9,0xc85845].map(color=>art.mat('',color))
 const tireGeometry=new T.TorusGeometry(.36,.14,4,10)
@@ -4322,7 +4341,7 @@ function street(k){
  }
  const pool=[]
  function obstacle(l,d,type,variant){
- const vehicle=type===3?mopeds[variant]:type===10?mopeds[2]:type===4?vans[variant]:null
+ const vehicle=type===3?mopeds[variant]:type===10?mopeds[2]:type===4?vans[variant]:type===11?movingVans[variant]:null
  const gateStyle=type===8?variant:0
  const cargoStyle=type===9?variant%3:-1
  const cached=pool.find(o=>o.type===type&&o.vehicle===vehicle&&o.gateStyle===gateStyle&&o.cargoStyle===cargoStyle&&!o.a.visible)
@@ -4338,7 +4357,7 @@ function street(k){
  case 0:B(0,.52,0,.83,1.04,.83,props.barrel,props.cylinder);break
  case 1:for(let j=0;j<3;j++)B((j-1)*.43,.27,0,.41,.54,.56,'crate').rotation.y=j*.27;break
  case 2:for(let j=-1;j<=1;j++)B(j*.4,.31,j*.2,.68,.62,.65,props.drum,props.cylinder);break
- case 3:case 4:case 10:{
+ case 3:case 4:case 10:case 11:{
   const mesh=new T.Mesh(vehicle.geometry,vehicle.material);mesh.rotation.y=vehicle.yaw;a.add(mesh);break
  }
  case 5:B(0,.78,0,1.68,1.56,1,'crate');break
@@ -4374,12 +4393,12 @@ function street(k){
  }
  if(a.children.length>2)batch(a)
  const trolleyFrame=type===9?a.children.find(mesh=>mesh.material===trolleyPaints[variant%trolleyPaints.length]):null
- items.push({a,d,l,type,vehicle,gateStyle,cargoStyle,trolleyFrame,height:vehicle?.height??[1.04,.55,.72,0,0,1.56,2,.12,2.6,.94][type],
+ items.push({a,d,l,type,vehicle,gateStyle,cargoStyle,trolleyFrame,height:vehicle?.height??[1.04,.54,.72,0,0,1.56,2,.12,2.6,.94][type],
   width:vehicle?.width??.81,depth:vehicle?.depth??.65})
  pool.push(items[items.length-1])
  }
  function populate(n){
- const plan=mapIndex===0&&runOpening>0?dayLayout(n,lane,exit,runOpening):layout(n,lane,exit,night,runOpening)
+ const plan=runOpening>0?variedLayout(n,lane,exit,runOpening,night):layout(n,lane,exit,night,runOpening)
  if(plan.roof)buildDayRoof(plan.roof)
  else buildRoof(n)
  for(const o of pool)o.a.visible=false
@@ -4387,7 +4406,7 @@ function street(k){
  // Keep the reserved lanes and encounters from the validated layout.
  // Alternate the parked mopeds and cycle gate artwork across visited rows.
  for(const [l,at,type] of plan.blocks){
-  obstacle(l,at,type,type===8?gateCursor++%3:type===4?vanCursor++%vans.length:type===9?n%12:Math.floor(n/2)%2)
+  obstacle(l,at,type,type===8?gateCursor++%3:type===4||type===11?vanCursor++%vans.length:type===9?n%12:Math.floor(n/2)%2)
  }
  for(const o of items)if(o.arc){
   const u=o.phase,flight=2*jumpV/gravity,time=u*flight
@@ -4557,6 +4576,7 @@ function selectMap(index){
  magnetMaterial.uniforms.magnetDaylight.value=night?0:1
  netArt.apply(horizon,net)
  netArt.apply(chase.actor,net,'actor')
+ netArt.apply(dayDrone.root,net,'pickup',0x29ffe5)
  for(const light of headlightIntensity)light.value=night?1:.52
  if(night&&!rain)rain=makeRain(T,scene)
  if(rain)rain.mesh.visible=false
@@ -4636,6 +4656,7 @@ function obstacleApproach(type,dz){
  // Keep moving props crossing the same track row that the route reserves for them.
  if(type===9)return Math.max(-2,Math.min(5,-dz*.32))
  if(type===10)return Math.max(-2,Math.min(14,-dz*.58))
+ if(type===11)return Math.max(-5,Math.min(17,-dz*.85))
  return 0
 }
 function pickupTint(item){
@@ -4645,22 +4666,23 @@ function pickupTint(item){
  return item.reward==='magnet'?magnetBlue:rewardColors[item.reward]
 }
 function place(t,n){
- const variedDay=mapIndex===0&&runOpening>0
+ const featured=runOpening>0,cache=featuredScenery[mapIndex]
  const historySlot=n%sceneryLimit
- const available=variedDay?Array.from({length:sceneryLimit},(_,i)=>i).filter(i=>
-  i!==dayStreetHistory[historySlot]&&(!dayStreetCache.has(i)||!tracks.some(track=>track.scenery===dayStreetCache.get(i)))
+ const available=featured?Array.from({length:sceneryLimit},(_,i)=>i).filter(i=>
+  i!==streetHistory[historySlot]&&(!cache.has(i)||!tracks.some(track=>track.scenery===cache.get(i)))
  ):null
- const hasBridge=variedDay&&(n+1)%bridgeInterval===0
+ const hasBridge=featured&&(n+1)%bridgeInterval===0
  const variant=hasBridge?sceneryLimit+(Math.floor(n/bridgeInterval)+runOpening-1)%2
-  : variedDay?choose(available):n+runOpening
- if(variedDay)dayStreetHistory[historySlot]=variant
- const scenery=sceneryFor(variant,mapIndex,variedDay)
+  : featured?choose(available):n+runOpening
+ if(featured)streetHistory[historySlot]=variant
+ const scenery=sceneryFor(variant,mapIndex,featured)
  if(t.scenery!==scenery){
   if(t.scenery)t.root.remove(t.scenery)
   t.root.add(scenery);t.scenery=scenery
  }
  t.root.userData.zones=scenery.userData.zones
  t.n=n;t.plan=t.populate(n)
+ t.roofSurfaces=t.items.filter(isRoofSurface)
  netArt.apply(t.p,net)
  t.star.spawned=false
  const scheduledReward=n%8===1?'magnet':n%16===10?5:n%8===2||n%8===6?2:null
@@ -4797,8 +4819,11 @@ function moveAcross(dt,tempo){
  turn=dir*smooth(clamp01(t*6))*(1-smooth(clamp01((t-.72)/.28)))
  return next
 }
+function isRoofSurface(item){
+ return item.type===1||item.type===4||item.type===5||item.type===6
+}
 function clearsObstacle(item){
- return item.type===8?slide>0&&y<.15:y>item.height
+ return item.type===8?slide>0&&y<.15:y>item.height||isRoofSurface(item)&&y>=item.height
 }
 function blockedLaneChange(nextX){
  if(nextX===x)return false
@@ -4995,8 +5020,8 @@ function reset(startMode='start',opening){
  if(runOpening>0)tracks.push(...tracks.splice(0,(runOpening-1)%tracks.length))
  if(Math.random()<.5)tracks.push(tracks.splice(1,1)[0])
  gateCursor=vanCursor=0
- dayStreetHistory.length=0
- if(mapIndex===0&&runOpening>0)for(const track of tracks){
+ streetHistory.length=0
+ if(runOpening>0)for(const track of tracks){
   if(track.scenery)track.root.remove(track.scenery)
   track.scenery=null
  }
@@ -5060,7 +5085,7 @@ function action(a){
  }else if(typeof a==='number')lane=Math.max(-1,Math.min(1,lane+a))
 }
 function current(pos){return tracks.find(t=>t.n===Math.floor(pos/L))}
-function ground(pos,px){
+function trackGround(pos,px){
  const t=current(pos),u=pos%L
  const roof=t?.plan.roof
  if(roof){
@@ -5072,9 +5097,22 @@ function ground(pos,px){
  if(Math.abs(px-(u<=36?t.lane:t.exit)*2)>1)return 0
  return Math.min(H,(u-20)*.3)
 }
+function staticRoof(pos,px){
+ const track=current(pos)
+ if(!track)return 0
+ const offset=pos-track.n*L
+ let height=0
+ for(const item of track.roofSurfaces){
+  if(!item.hit&&Math.abs(px-item.l*2)<=item.width&&Math.abs(offset-item.d)<=item.depth){
+   height=Math.max(height,item.height)
+  }
+ }
+ return height
+}
+function ground(pos,px){return Math.max(trackGround(pos,px),staticRoof(pos,px))}
 function note(txt){$('notice').textContent=txt;msg=1.15}
 function catchDayDrone(){
- if(mapIndex!==0||y<H+.28)return
+ if(y<H+.28)return
  const track=current(d),drone=track.plan.drone
  if(!drone||drone.used||Math.abs(d-track.n*L-drone.at)>.92||Math.abs(x-drone.lane*2)>.72)return
  droneCatchPosition.set(drone.lane*2,H+dayDroneGripOffset+.62+Math.sin(age*3)*.10,d-track.n*L-drone.at)
@@ -5163,15 +5201,16 @@ function tick(dt){
   droneRide=Math.max(0,droneRide-dt)
   if(droneRide<1e-8)releaseDayDrone()
  }else{
-  if(ground(d,nx)>y+.14){
+  if(trackGround(d,nx)>y+.14){
    if(safeTime>0)lane=Math.round(x/2)
    else{
     const roof=current(d).plan.roof,edge=roof?.secondStart??40
     fail(Math.abs(d%L-edge)<=1?'roof':'impact');return
    }
   }else x=nx
+  const roof=staticRoof(d,x)
+  floor=Math.max(trackGround(d,x),y>=roof?roof:0)
   recordTrail();v-=gravity*flightDt;y+=v*flightDt
-  floor=ground(d,x)
   if(y<=floor){
    if(wasAirborne&&v<-2.7){
     landingTime=landingDuration;landingStrength=clamp01((-v-2.7)/6)
@@ -5206,7 +5245,7 @@ function tick(dt){
 
  if(o.type!==undefined&&dz>o.depth+.4&&!o.hit)o.a.visible=false
  if(o.hit){
- if(o.a.visible&&(o.type<4||o.type>=9)){const f=Math.min(1,(age-o.time)*2);o.a.rotation.z=f*1.6;o.a.position.x=o.l*2+f*1.45;o.a.position.y=Math.sin(f*Math.PI)*.52+f*.23;o.a.position.z=o.impactZ-f*2}
+ if(o.a.visible&&(o.type<4||o.type===9||o.type===10)){const f=Math.min(1,(age-o.time)*2);o.a.rotation.z=f*1.6;o.a.position.x=o.l*2+f*1.45;o.a.position.y=Math.sin(f*Math.PI)*.52+f*.23;o.a.position.z=o.impactZ-f*2}
  continue
  }
  if(o.value===0){
@@ -5222,7 +5261,7 @@ function tick(dt){
  if(o.type===7&&night){
   puddleX=o.l*2;puddleZ=dz;fail('puddle');return
  }
- if(o.type>=4&&o.type<=8){fail(o.type===7?'hole':o.type===8?'gate':'impact');return}
+ if(o.type>=4&&o.type<=8||o.type===11){fail(o.type===7?'hole':o.type===8?'gate':'impact');return}
  if(pressure>0){fail('caught');return}
  boost=0;pressure=1;shake=.16;speed=4.2;slow=.5;o.time=age;o.impactZ=o.a.position.z
  gameAudio.play('26_light_collision_chase');note('CHASE · NEXT HIT = CAUGHT')
@@ -5341,7 +5380,7 @@ function draw(){
   :droneState==='droneHang'?rideElapsed-dayDroneGrabTime
   :droneState==='droneDrop' ? .25+.37*clamp01(released/dayDroneDropTime):0
  pose({x,y,v,d:distance,slide:Math.min(1,slide*12),slideLeft:slide,landing,slow,lean,turn,dodge:true,grounded,failure:poseFailure,f,age,dt,droneState,droneTime,droneBank:bank})
- dayDrone.root.visible=mapIndex===0&&(droneRide>0||released<1||Boolean(hover))
+ dayDrone.root.visible=droneRide>0||released<1||Boolean(hover)
  droneBeacon.visible=dayDrone.root.visible&&droneRide===0&&released>=1
  if(droneBeacon.visible){
   const pulse=.5+.5*Math.sin(age*Math.PI*2*1.35)
@@ -5364,7 +5403,7 @@ function draw(){
   else dayDrone.root.position.set(hover.plan.drone.lane*2,H+dayDroneGripOffset+.62+Math.sin(age*3)*.10,distance-hover.n*L-hover.plan.drone.at)
   dayDrone.update(age,droneRide>0?bank:released<1?droneReleaseBank*Math.exp(-released*7):0)
  }
- dayDroneTrail.update(distance,age,dayDrone.root.position,mapIndex===0&&(droneRide>0||released<1))
+ dayDroneTrail.update(distance,age,dayDrone.root.position,droneRide>0||released<1)
  $('drone-time').hidden=droneRide<=0
  if(droneRide>0)$('drone-time').textContent='DRONE '+secondsLeft(droneRide)
  const orbit=clamp01(1-countdown/introLength)
