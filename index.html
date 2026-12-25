@@ -2234,22 +2234,23 @@ function makeDistrict(T){
    else a.material=typeof m==='string'?mat(m):typeof m==='number'?mat('',m):m
    return a
   }
-  const kind=!night&&(features&2?'truss':features&4?'panel':null)
-  let roadBridge=null
+  const kind=night?null:features&2?'truss':features&4?'panel':null
+  const roadBridge=kind?{kind,start:16,end:56}:null
+  const streetLength=72,roadWidth=6.4
   const asphalt=mat(night?'wetRoad':'asphalt',0xffffff,false)
-  if(kind){
-   roadBridge={kind,start:16,end:56}
+  if(roadBridge){
+   const {start,end}=roadBridge,length=end-start,center=-(start+end)/2
    labels.userData.roadBridge=roadBridge
    prepareBridgeMaps()
-   B(0,-.12,-8,6.4,.24,16,asphalt)
-   B(0,-.12,-64,6.4,.24,16,asphalt)
-   B(0,-.24,-36,6.4,.48,40,mat(kind==='panel'?'panelRoad':'bridgeRoad',0xffffff,false))
-   B(0,-5.7,-36,70,.15,40,mat('canal',0xffffff,false))
-   for(const z of [-16,-56]){
+   B(0,-.12,-start/2,roadWidth,.24,start,asphalt)
+   B(0,-.12,-(end+streetLength)/2,roadWidth,.24,streetLength-end,asphalt)
+   B(0,-.24,center,roadWidth,.48,length,mat(kind==='panel'?'panelRoad':'bridgeRoad',0xffffff,false))
+   B(0,-5.7,center,70,.15,length,mat('canal',0xffffff,false))
+   for(const z of [-start,-end]){
     B(0,-2.85,z,70,5.7,.35,'concrete')
-    B(0,-.18,z,6.4,.32,.6,'steel')
+    B(0,-.18,z,roadWidth,.32,.6,'steel')
    }
-  }else B(0,-.12,-36,6.4,.24,72,asphalt)
+  }else B(0,-.12,-streetLength/2,roadWidth,.24,streetLength,asphalt)
   const zones=zonesFor(variant)
   const bays=[]
   labels.userData.bays=bays
