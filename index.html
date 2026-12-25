@@ -416,6 +416,18 @@ footer{bottom:var(--bottom)}
 #reward-pop.energy{--holo:#6cd8ff}
 #reward-pop.energy.rare{--holo:#e5a5ff}
 #reward-pop.nitro{--holo:#ffcd77}
+#reward-pop.challenge,#reward-pop.unlock{
+ --holo:var(--lime);
+ max-width:100%;
+ padding-inline:clamp(8px,3cqw,18px);
+ text-wrap:balance;
+}
+#reward-pop.challenge{--holo:var(--cyan)}
+#reward-pop.unlock{
+ border-width:2px;
+ font-size:clamp(16px,5.4cqw,26px);
+ box-shadow:inset 0 0 20px #ceff186b;
+}
 #reward-pop.arc{
  --holo:#ffda69;
  box-shadow:inset 0 0 15px #ffd65ca0;
@@ -454,6 +466,17 @@ footer{bottom:var(--bottom)}
  letter-spacing:0;
  text-shadow:none;
 }
+.run #reward-pop:is(.challenge,.unlock)[data-mark]{
+ flex-direction:column;
+ gap:2px;
+ padding-block:6px;
+ font-size:clamp(15px,4.7cqw,26px);
+}
+.run #reward-pop:is(.challenge,.unlock)[data-mark]::before{
+ font:800 clamp(9px,2.7cqw,13px)/1 var(--display);
+ letter-spacing:.13em;
+ transform:none;
+}
 main:not(.run) :is(#reward-pop,#notice,#magnet-edge){display:none}
 #magnet-edge{
  position:absolute;
@@ -486,8 +509,13 @@ main:not(.run) :is(#reward-pop,#notice,#magnet-edge){display:none}
 }
 .start #info{
  justify-content:space-between;
+ gap:8px;
+ overflow-y:auto;
+ overscroll-behavior:contain;
+ touch-action:pan-y;
  background:linear-gradient(180deg,#111018f5 0,#17123479 27%,transparent 48%,#19123a4d 62%,#111018fa 100%);
 }
+.start .brand-lockup,.start .main-menu-card{flex-shrink:0}
 .levels #info{
  justify-content:space-between;
  touch-action:none;
@@ -511,6 +539,42 @@ main:not(.run) :is(#reward-pop,#notice,#magnet-edge){display:none}
 #map-position{color:var(--lime)}
 #map-name{color:var(--white);font:700 clamp(16px,5.1cqw,26px)/1 var(--menu);text-transform:uppercase}
 #info .map-caption #map-detail{margin:0;padding:0;border:0}
+.selection-name{display:inline-flex;align-items:center;justify-content:center;gap:6px;max-width:100%}
+.selection-lock{
+ position:relative;
+ display:inline-block;
+ flex:none;
+ width:10px;
+ height:8px;
+ margin-top:4px;
+ border:1px solid currentColor;
+ color:var(--cyan);
+ vertical-align:.1em;
+}
+.selection-lock::before{
+ position:absolute;
+ inset:-6px 1px auto;
+ height:5px;
+ content:"";
+ border:1px solid currentColor;
+ border-bottom:0;
+ border-radius:3px 3px 0 0;
+}
+.selection-lock::after{
+ position:absolute;
+ left:3px;
+ top:2px;
+ width:2px;
+ height:3px;
+ content:"";
+ background:currentColor;
+}
+#info button:is([data-cmd="play"],[data-cmd="launch-map"]):disabled .button-label{
+ color:var(--cyan);
+ font-size:clamp(11px,3.8cqw,17px);
+ line-height:1.16;
+ text-wrap:balance;
+}
 .brand-lockup{
  position:relative;
  width:min(100%,480px);
@@ -579,6 +643,15 @@ main:not(.run) :is(#reward-pop,#notice,#magnet-edge){display:none}
  height:11px;
  background:repeating-linear-gradient(135deg,var(--lime) 0 3px,transparent 3px 6px);
 }
+#info .main-menu-card{
+ width:min(100%,416px);
+ gap:5px;
+ padding:clamp(8px,2.7cqw,14px);
+}
+#info .main-menu-heading{min-height:28px;padding-right:24px}
+#info .main-menu-heading>.menu-kicker{margin:0;padding:0;border:0;text-align:right}
+#info .main-menu-heading .menu-title{font-size:clamp(20px,5.6cqw,29px)}
+#info .main-menu-card>.hero-selector{padding-block:3px}
 #info strong,.menu-title{
  display:block;
  color:var(--white);
@@ -609,6 +682,168 @@ main:not(.run) :is(#reward-pop,#notice,#magnet-edge){display:none}
 #info .menu-stats>div{padding-inline:8px;border-inline-start:1px solid var(--line)}
 #info .menu-stats>div:first-child{padding-inline-start:0;border:0}
 #info .menu-stats b{font-size:clamp(11px,3.8cqw,20px);white-space:nowrap}
+.pause #info,.end #info,.revive #info{
+ justify-content:flex-start;
+ justify-content:safe center;
+ overflow-y:auto;
+ overscroll-behavior:contain;
+ touch-action:pan-y;
+}
+.end #info{
+ justify-content:flex-start;
+ justify-content:safe flex-end;
+ background:linear-gradient(180deg,#11101826 0,#11101803 24%,#11101875 66%,#141039dc);
+}
+.pause #info>section,.end #info>section{flex-shrink:0}
+.revive #info>section{flex-shrink:0;width:min(100%,355px)}
+.revive #info{background:radial-gradient(ellipse at 50% 52%,#1d1036a6,#111018df 75%)}
+.challenge-board{
+ padding:6px 0;
+ border-bottom:1px solid var(--line);
+}
+.challenge-list{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:2px 6px;
+ margin:3px 0 0;
+ padding:0;
+ list-style:none;
+}
+.challenge-list>li{
+ display:grid;
+ min-width:0;
+ grid-template-columns:auto minmax(0,1fr) auto;
+ align-items:center;
+ gap:4px;
+ padding:3px 4px;
+ border-left:1px solid var(--line);
+ background:#0f112c80;
+ color:var(--white);
+ font:700 clamp(11px,3.18cqw,15px)/1.08 var(--menu);
+}
+.challenge-list>li.is-complete{border-color:var(--lime);background:#26342280}
+.challenge-list>li:only-child{grid-column:1/-1}
+.challenge-list li>b{
+ color:var(--muted);
+ text-align:right;
+ white-space:nowrap;
+ font-variant-numeric:tabular-nums;
+}
+.challenge-list li.is-complete>b{color:var(--lime)}
+.challenge-check{
+ position:relative;
+ display:grid;
+ place-items:center;
+ width:9px;
+ height:9px;
+ border:1px solid var(--line);
+ font:0/0 var(--menu);
+}
+.challenge-list li.is-complete>.challenge-check{border-color:var(--lime);background:var(--lime)}
+.challenge-list li.is-complete>.challenge-check::after{
+ content:"";
+ position:absolute;
+ width:5px;
+ height:3px;
+ border:solid var(--ink);
+ border-width:0 0 2px 2px;
+ transform:translateY(-.5px) rotate(-45deg);
+}
+.run-rating{
+ --rank-color:var(--muted);
+ display:grid;
+ grid-template-columns:auto minmax(0,1fr);
+ grid-template-rows:auto auto;
+ column-gap:12px;
+ align-items:end;
+ overflow:hidden;
+ padding:6px 10px 6px 8px;
+ border:1px solid color-mix(in srgb,var(--rank-color) 60%,#22203d);
+ border-left:4px solid var(--rank-color);
+ background:
+  repeating-linear-gradient(130deg,color-mix(in srgb,var(--rank-color) 10%,transparent) 0 2px,transparent 2px 9px),
+  linear-gradient(90deg,#1d1b3d,#111018);
+ color:var(--rank-color);
+ font:700 clamp(10px,2.9cqw,13px)/1.1 var(--mono);
+ letter-spacing:.13em;
+}
+.run-rating[data-rank="C"]{--rank-color:var(--cyan)}
+.run-rating[data-rank="B"]{--rank-color:#b8a8ff}
+.run-rating[data-rank="A"]{--rank-color:#ffd780}
+.run-rating[data-rank="S"]{--rank-color:var(--lime)}
+.rating-grade{
+ grid-row:1/-1;
+ align-self:center;
+ min-width:1em;
+ text-align:center;
+ font:800 clamp(35px,12cqw,65px)/.93 var(--display);
+ letter-spacing:-.08em;
+ text-shadow:3px 3px var(--ink),0 0 12px currentColor;
+}
+.run-rating:not(.is-revealed) .rating-grade{visibility:hidden}
+.rating-meter{
+ display:block;
+ width:100%;
+ align-self:center;
+ height:6px;
+ background:repeating-linear-gradient(90deg,#7771996b 0 calc(20% - 3px),transparent calc(20% - 3px) 20%);
+}
+.rating-meter::before{
+ content:"";
+ display:block;
+ height:100%;
+ background:repeating-linear-gradient(90deg,var(--rank-color) 0 calc(20% - 3px),transparent calc(20% - 3px) 20%);
+ transform:scaleX(0);
+ transform-origin:left;
+}
+.run-rating.is-revealed .rating-grade{animation:rank-stamp .36s cubic-bezier(.15,.83,.4,1.2) both}
+.run-rating.is-revealed .rating-meter::before{
+ clip-path:inset(0 calc(100% - var(--rating,0)*20%) 0 0);
+ transform:scaleX(1);
+ transition:transform .28s ease-out;
+}
+@keyframes rank-stamp{
+ from{opacity:0;transform:scale(1.7) skewX(-12deg)}
+ to{opacity:1;transform:scale(1) skewX(0)}
+}
+.recent-runs{display:flex;flex-wrap:wrap;gap:3px 8px;align-items:center}
+.recent-runs>div{display:flex;align-items:center;gap:3px}
+.recent-run{
+ display:inline-grid;
+ min-width:1.75em;
+ min-height:1.35em;
+ place-items:center;
+ border:1px solid var(--line);
+ color:var(--cyan);
+ background:#191634;
+ font:800 clamp(10px,3.1cqw,14px)/1 var(--display);
+}
+#info .results-card .menu-stats>div:first-child b{color:var(--white)}
+#info .results-card .menu-stats b{font-size:clamp(10px,3.55cqw,20px)}
+.map-unlock{
+ padding:5px 7px;
+ border:1px solid var(--lime);
+ border-left-width:3px;
+ background:#302f20;
+ color:var(--lime);
+ font:700 clamp(11px,3.4cqw,16px)/1.15 var(--menu);
+ letter-spacing:.06em;
+}
+@media (max-height:620px){
+ .challenge-list{gap:2px 4px}
+ .challenge-list>li{padding-block:2px}
+ .challenge-board{padding-block:3px}
+ .pause #info .menu-stats,.end #info .menu-stats{padding-block:4px;margin-block:0}
+}
+@container (max-width:290px){
+ .challenge-list>li:first-child{grid-column:1/-1}
+ #info .results-card .menu-stats{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:5px}
+ #info .results-card .menu-stats>div:nth-child(odd){padding-inline-start:0;border-inline-start:0}
+}
+@media (prefers-reduced-motion:reduce){
+ .run-rating.is-revealed .rating-grade{animation:none}
+ .run-rating.is-revealed .rating-meter::before{transition:none}
+}
 #info .menu-controls,#info section small:last-child{
  margin-top:3px;
  padding-top:7px;
@@ -639,11 +874,29 @@ main:not(.run) :is(#reward-pop,#notice,#magnet-edge){display:none}
  gap:8px;
 }
 #info button.music-toggle{
- min-height:36px;
- padding:6px 9px;
+ min-height:34px;
+ padding:5px 7px;
+ gap:3px;
  --bevel:6px;
- font-size:12px;
- border-color:var(--lime);
+ font-size:clamp(10px,2.85cqw,12px);
+ white-space:nowrap;
+ border-color:var(--line);
+}
+#info button.music-toggle[aria-pressed="true"]{border-color:var(--lime)}
+#info button.music-toggle[aria-pressed="true"] b{color:var(--lime)}
+.menu-bottom{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:4px;
+ padding-top:2px;
+}
+.menu-bottom>.menu-credit:only-of-type{flex:1}
+#info .build-version{
+ color:var(--muted);
+ font:700 clamp(8px,2.25cqw,11px)/1 var(--mono);
+ white-space:nowrap;
+ letter-spacing:.03em;
 }
 #info button.primary{
  border-color:var(--lime);
@@ -673,13 +926,28 @@ main:not(.run) :is(#reward-pop,#notice,#magnet-edge){display:none}
 .icon-restart::before,.icon-restart::after{content:"";position:absolute}
 .icon-restart::before{inset:10%;border:.11em solid currentColor;border-right-color:transparent;border-radius:50%}
 .icon-restart::after{right:0;top:0;width:48%;height:48%;background:currentColor;clip-path:polygon(100% 0,100% 100%,0 100%)}
-.menu-controls{color:var(--muted)}
+#info .main-menu-card>.menu-controls{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:clamp(3px,1.3cqw,7px);
+ margin:0;
+ padding:3px 0;
+ border-block:1px solid var(--line);
+ color:var(--muted);
+ font-size:clamp(10px,2.75cqw,13px);
+ white-space:nowrap;
+}
+.menu-controls .button-icon{color:var(--lime)}
 .menu-credit{
  color:var(--muted);
  font:700 clamp(10px,2.7cqw,12px)/1.2 var(--mono);
  text-align:center;
  text-transform:none;
+ text-decoration:underline;
+ text-underline-offset:.18em;
 }
+.menu-credit:is(:hover,:focus-visible){color:var(--cyan)}
 .menu-controls kbd{
  display:inline-block;
  padding:0 .25em;
@@ -687,7 +955,7 @@ main:not(.run) :is(#reward-pop,#notice,#magnet-edge){display:none}
  color:var(--white);
  font:inherit;
 }
-.start header,.start footer,.intro header,.intro footer,.levels header,.levels footer,
+.start header,.start footer,.intro header,.intro footer,.levels header,.levels footer,.end header,.end footer,.revive header,.revive footer,
 main:not(.run) #pause{display:none}
 main:not(.run) header{grid-template-columns:1fr 1.4fr}
 main:not(.run) #danger{grid-column:2}
@@ -719,9 +987,18 @@ main:not(.run) #danger{grid-column:2}
 #info .hero-selector>button{justify-content:center;padding:0;color:var(--lime);font-size:29px;line-height:1}
 #hero-name{font:700 clamp(18px,5.6cqw,26px)/1 var(--menu);color:var(--white)}
 @media (max-height:560px){
- .start .menu-card>.menu-controls{display:none}
  .start .menu-card .menu-title{font-size:clamp(16px,5cqw,24px)}
  .hero-selector{padding-block:3px}
+ #info .main-menu-card{gap:4px}
+ #info .main-menu-heading{min-height:22px}
+ #info .main-menu-card .menu-bottom{padding:0}
+ #info .main-menu-card>.menu-controls{padding-block:1px}
+}
+@media (max-height:680px){
+ #info .main-menu-card:has(>[data-cmd="retry"]){grid-template-columns:repeat(2,minmax(0,1fr))}
+ #info .main-menu-card:has(>[data-cmd="retry"])>*{grid-column:1/-1}
+ #info .main-menu-card:has(>[data-cmd="retry"])>:is([data-cmd="levels"],[data-cmd="retry"]){grid-column:auto}
+ #info .main-menu-card>button{min-height:38px}
 }
 
 /* Optional 2 × 2 raster for the overlays. Disabled unless explicitly enabled. */
@@ -3901,7 +4178,7 @@ const T=THREE, $=id=>document.getElementById(id), main=document.querySelector('m
 const gameAudio=createGameAudio(sfxAssets)
 const menuTracks=['menu_music_1','menu_music_2','menu_music_3']
 const countdownCues=['voice_LetsGO','voice_one','voice_two','voice_three']
-const musicAction=()=>gameAudio.musicMuted?'Music On':'Music Off'
+const musicState=()=>gameAudio.musicMuted?'OFF':'ON'
 const isMenuScreen=screen=>screen==='start'||screen==='levels'
 let menuTrackIndex=-1
 const ambientAudio=['31_endless_city_loop','32_night_circuit_loop','33_net_loop']
@@ -3912,7 +4189,7 @@ function unlockGameAudio(){
  if(audioPrimed)return
  audioPrimed=true
  gameAudio.preload(['01_menu_click','02_character_map_switch',...countdownCues,
-  '06_jump_takeoff','07_landing','08_slide','10_coin_1','11_coin_10'])
+  '03_countdown_tick','04_start_go','06_jump_takeoff','07_landing','08_slide','10_coin_1','11_coin_10','13_runner_complete'])
 }
 document.addEventListener?.('click',unlockGameAudio,{capture:true})
 function syncSoundLoops(){
@@ -4122,7 +4399,82 @@ const wordmark=`<svg class="wordmark" viewBox="0 0 584 58" aria-hidden="true">
 </svg>`
 // Build the visible streets by their world index, independent of the recycled gameplay tracks.
 const nightMap=1,netMap=2
-const mapNames=['Endless City','Night Circuit','NET'],sceneryLimit=6,mapScenery=mapNames.map(()=>new Map())
+const mapNames=['Endless City','Night Circuit','NEO'],sceneryLimit=6,mapScenery=mapNames.map(()=>new Map())
+const nightScoreGoal=3000,neoScoreGoal=5000,pinkyStarGoal=8,quackerTimeGoal=600
+const buildVersion='0.2.3',progressKey='code-run-progress-v1'
+const neoChallenges=[
+ ['blue','Blue Energy',1],['purple','Purple Energy',1],['magnet','Coin Magnet',1],
+ ['x2','×2 Multiplier',1],['x5','×5 Multiplier',1],['runner','Complete RUNNER',1],
+ ['drone','Ride a Drone',1],['stars','Collect Stars',2],['slides','Perform Slides',3]
+]
+const runRatings=[[0,'D'],[1000,'C'],[2500,'B'],[5000,'A'],[10000,'S']]
+const runRating=points=>runRatings.findLastIndex(([minimum])=>points>=minimum)
+let savedProgress
+try{savedProgress=JSON.parse(globalThis.localStorage?.getItem(progressKey)??'null')}catch{}
+const progress={
+ bestScore:Math.max(0,Number(savedProgress?.bestScore)||0),
+ bestStars:Math.max(0,Number(savedProgress?.bestStars)||0),
+ bestTime:Math.max(0,Number(savedProgress?.bestTime)||0),
+ challenges:Object.fromEntries(neoChallenges.map(([key,,goal])=>[key,Math.min(goal,Math.max(0,Math.floor(Number(savedProgress?.challenges?.[key]))||0))])),
+ recent:Array.isArray(savedProgress?.recent)?savedProgress.recent.filter(value=>Number.isSafeInteger(value)&&value>=0).slice(0,5):[]
+}
+const unlockedThisRun=[],challengeToasts=[]
+let resultTime=0,resultBeat=-1,resultSaved=false,runResult=null
+function saveProgress(){
+ try{globalThis.localStorage?.setItem(progressKey,JSON.stringify(progress))}catch{}
+}
+function mapUnlocked(index){
+ if(index===nightMap)return progress.bestScore>=nightScoreGoal
+ if(index===netMap)return progress.bestScore>=neoScoreGoal&&neoChallenges.every(([key,,goal])=>progress.challenges[key]>=goal)
+ return true
+}
+function heroUnlocked(index){
+ if(index===2)return progress.bestStars>=pinkyStarGoal
+ if(index===3)return progress.bestTime>=quackerTimeGoal
+ return true
+}
+function unlockSelection(name,mark='LEVEL UNLOCKED'){
+ const text=name.toUpperCase()
+ unlockedThisRun.push(mark+' · '+text)
+ challengeToasts.unshift({text,mark,unlock:true})
+}
+function updateRunRecords(){
+ const bestScore=progress.bestScore,bestStars=progress.bestStars,bestTime=progress.bestTime
+ progress.bestScore=Math.max(bestScore,score)
+ progress.bestStars=Math.max(bestStars,runStars)
+ progress.bestTime=Math.max(bestTime,Math.floor(runTime+1e-8))
+ if(bestScore<nightScoreGoal&&mapUnlocked(nightMap)){unlockSelection(mapNames[nightMap]);saveProgress()}
+ if(bestScore<neoScoreGoal&&mapUnlocked(netMap)){unlockSelection(mapNames[netMap]);saveProgress()}
+ if(bestStars<pinkyStarGoal&&heroUnlocked(2)){unlockSelection(heroes[2].name,'RUNNER UNLOCKED');saveProgress()}
+ if(bestTime<quackerTimeGoal&&heroUnlocked(3)){unlockSelection(heroes[3].name,'RUNNER UNLOCKED');saveProgress()}
+}
+function progressChallenge(key){
+ const [,label,goal]=neoChallenges.find(([id])=>id===key)
+ if(progress.challenges[key]>=goal)return
+ progress.challenges[key]++
+ if(progress.challenges[key]===goal){
+  challengeToasts.push({text:label.toUpperCase(),unlock:false})
+  if(mapUnlocked(netMap))unlockSelection(mapNames[netMap])
+ }
+ saveProgress()
+}
+function animateChallengeToast(){
+ if(rewardTime>0||!challengeToasts.length)return
+ const {text,mark='CHALLENGE CLEARED',unlock}=challengeToasts.shift()
+ celebrate(text,unlock?'unlock':'challenge',unlock?5:4,unlock?2.45:1.55,mark)
+ gameAudio.play(unlock?'13_runner_complete':'03_countdown_tick',{volume:unlock?.85:.57})
+}
+function challengeChecklist(){
+ const row=(label,value,goal,done)=>'<li class="'+(done?'is-complete':'')+'"><span class="challenge-check" aria-hidden="true">'+(done?'✓':'')+'</span><span>'+label+'</span><b>'+value+'/'+goal+'</b></li>'
+ const scoreRow=goal=>row('Single-run score',Math.min(goal,progress.bestScore).toLocaleString('en-US'),goal.toLocaleString('en-US'),progress.bestScore>=goal)
+ return '<div class="challenge-board"><small class="menu-kicker">NIGHT CIRCUIT</small><ul class="challenge-list">'+
+ scoreRow(nightScoreGoal)+'</ul><small class="menu-kicker">NEO CHECKLIST</small><ul class="challenge-list">'+scoreRow(neoScoreGoal)+
+ neoChallenges.map(([key,label,goal])=>row(label,progress.challenges[key],goal,progress.challenges[key]===goal)).join('')+
+ '</ul><small class="menu-kicker">RUNNER UNLOCKS</small><ul class="challenge-list">'+
+ row('Pinky · stars',Math.min(progress.bestStars,pinkyStarGoal),pinkyStarGoal,heroUnlocked(2))+
+ row('Quacker · time',formatRunClock(Math.min(progress.bestTime,quackerTimeGoal)),'10:00',heroUnlocked(3))+'</ul></div>'
+}
+function formatRunClock(seconds){return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')}
 const featuredScenery=mapNames.map(()=>new Map()),streetFeatures=[1,0,0,0,1,1,2,4],streetHistory=[]
 const bridgeInterval=9
 const mapDetails=['Day · Clear · Manholes','Night · Rain · Puddles','Cyberspace · Grid · Manholes']
@@ -4494,7 +4846,7 @@ const droneCatchPosition=new T.Vector3()
 let droneRide=0,droneRelease=-Infinity,droneReleaseX=0,droneReleaseY=0,droneReleaseBank=0
 const heroes=[
  {name:'Alexa',model:mixamoModel},{name:'Jake',model:jakeModel},
- {name:'Pinky',model:pinkyModel},{name:'Quaker',model:quakerModel}
+ {name:'Pinky',model:pinkyModel},{name:'Quacker',model:quakerModel}
 ]
 const gallery=new T.Scene(),galleryCamera=new T.PerspectiveCamera(42,1,.08,30)
 gallery.background=new T.Color(0x0b1722);gallery.fog=new T.Fog(0x0b1722,15,27)
@@ -4508,6 +4860,24 @@ displayFloor.position.y=-.12;gallery.add(displayFloor)
 box(gallery,0,-.061,0,1.62,.12,1.62,0x214052,round)
 const displayRing=new T.Mesh(new T.RingGeometry(.80,.83,32),new T.MeshBasicMaterial({color:0xabf43b,side:T.DoubleSide}))
 displayRing.rotation.x=-Math.PI/2;displayRing.position.y=.003;gallery.add(displayRing)
+const galleryScan={value:0}
+const galleryHologram=new T.MeshLambertMaterial({transparent:true,opacity:.8,depthWrite:false})
+galleryHologram.onBeforeCompile=shader=>{
+ shader.uniforms.galleryScan=galleryScan
+ shader.uniforms.galleryBlue={value:new T.Color(0x68b8ff)}
+ shader.vertexShader='varying vec3 hologramNormal, hologramView;\n'+shader.vertexShader.replace(
+  '#include <project_vertex>',`#include <project_vertex>
+  hologramNormal=normalize(transformedNormal);
+  hologramView=-mvPosition.xyz;`)
+ shader.fragmentShader='varying vec3 hologramNormal, hologramView; uniform float galleryScan; uniform vec3 galleryBlue;\n'+shader.fragmentShader.replace(
+  '#include <opaque_fragment>',`
+  float rim=pow(1.0-abs(dot(normalize(hologramNormal),normalize(hologramView))),2.0);
+  float scan=step(0.35,fract((gl_FragCoord.y+galleryScan*13.0)*0.25));
+  float sweep=1.0-smoothstep(0.0,0.07,abs(fract(gl_FragCoord.y/260.0+galleryScan*0.53)-0.5));
+  outgoingLight=galleryBlue*(0.23+0.63*rim+0.27*scan+0.35*sweep);
+  diffuseColor.a=0.46+0.28*rim+0.14*scan;
+  #include <opaque_fragment>`)
+}
 let selectedHero=0,showcaseTime=0,galleryFit,pose,boostTrails
 function selectHero(index){
  if(pose){heroes[selectedHero].stage.visible=false;boostTrails.clear()}
@@ -4535,12 +4905,16 @@ function drawGallery(){
   const menu=$('info').querySelector?.('.menu-card')?.getBoundingClientRect()
   const upper=header?(header.bottom-top+7)/h:.2,lower=menu?(menu.top-top-7)/h:.66
   const inset=Math.max(.18,lower-upper),center=(upper+lower)/2
-  const distance=2.12/(2*Math.tan(21*Math.PI/180)*inset)
+  const distance=1.94/(2*Math.tan(21*Math.PI/180)*inset)
   galleryCamera.setViewOffset(w,h,0,(.5-center)*h,w,h)
   galleryCamera.position.set(0,1.42,-distance);galleryCamera.lookAt(0,.84,0)
   galleryFit={w,h}
  }
- renderGame(gallery,galleryCamera)
+ if(heroUnlocked(selectedHero)){renderGame(gallery,galleryCamera);return}
+ galleryScan.value=showcaseTime
+ for(const part of pose.meshes){part.galleryMaterial=part.mesh.material;part.mesh.material=galleryHologram}
+ try{renderGame(gallery,galleryCamera)}
+ finally{for(const part of pose.meshes)part.mesh.material=part.galleryMaterial}
 }
 const chase=createChase(T,scene,copModel)
 // The approach occupies its own block. Nothing scores or collides before GO.
@@ -4605,7 +4979,77 @@ function drawMapPreview(){
 function updateMapPreviewLabels(){
  $('map-name').textContent=mapNames[previewIndex]
  $('map-position').textContent=(previewIndex+1)+' / '+mapNames.length
- $('map-detail').textContent=mapDetails[previewIndex]
+ const locked=!mapUnlocked(previewIndex)
+ $('map-lock').hidden=!locked
+ const lockedHero=!heroUnlocked(selectedHero)
+ $('map-detail').hidden=locked
+ $('map-detail').textContent=locked?'':mapDetails[previewIndex]
+ $('launch-map-label').textContent=locked?(previewIndex===nightMap?'Score 3,000 in one run':'Score 5,000 and complete the NEO checklist')
+  :lockedHero?'Select an unlocked runner':'Start run'
+ const launch=$('info').querySelector?.('[data-cmd="launch-map"]')
+ if(launch)launch.disabled=locked||lockedHero
+}
+const resultWorlds=[],resultCamera=new T.PerspectiveCamera(64,1,.08,85)
+function drawRunResults(){
+ if(!resultWorlds[mapIndex]){
+  const world=new T.Scene(),ambient=new T.HemisphereLight(),key=new T.DirectionalLight()
+  world.background=new T.Color();world.fog=new T.Fog(0x000000,10,27)
+  key.position.copy(sun.position);world.add(ambient,key)
+  lightCity(world,ambient,key,mapIndex)
+  const street=[0,1,2].map(n=>sceneryFor(n).clone(true));world.add(...street)
+  resultWorlds[mapIndex]={world,street}
+ }
+ const {world,street}=resultWorlds[mapIndex],hero=heroes[selectedHero]
+ if(hero.stage.parent!==world){world.add(hero.stage);hero.stage.rotation.y=0}
+ styleRunner(hero,net)
+ const time=reducedMotion?0:resultTime,travel=time*8
+ for(const [index,segment] of street.entries())segment.position.z=(index-1)*L+travel%L
+ pose({x:0,y:0,v:0,d:travel,age:time,grounded:true})
+ const angle=.42+time*.78
+ resultCamera.aspect=main.clientWidth/main.clientHeight;resultCamera.updateProjectionMatrix()
+ resultCamera.position.set(Math.sin(angle)*2.85,1.78,Math.cos(angle)*2.85)
+ resultCamera.lookAt(0,.67,0)
+ if(night)art.update(time)
+ if(net)netArt.update(travel)
+ renderGame(world,resultCamera)
+}
+const reducedMotion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches??false
+const resultRevealTime=1.42
+const resultFormat=[value=>Math.floor(value).toLocaleString('en-US'),value=>Math.floor(value).toLocaleString('en-US'),
+ value=>Math.floor(value).toLocaleString('en-US')+' m',value=>value.toFixed(1)+' s']
+let runTime=0,runStars=0
+function saveRunResult(){
+ if(resultSaved||!runResult)return
+ progress.recent=[runResult.values[0],...progress.recent].slice(0,5)
+ resultSaved=true;saveProgress()
+}
+function resultsPanel(){
+ const [ ,grade]=runRatings[runResult.rank]
+ const history=progress.recent
+ const rating='<div class="run-rating" id="run-rating" data-rank="'+grade+'" aria-label="'+grade+' rank"><span class="rating-grade">'+grade+'</span><span>RUN RATING</span><i class="rating-meter" style="--rating:'+(runResult.rank+1)+'" aria-hidden="true"></i></div>'
+ const stats='<div class="menu-stats">'+['Score','Coins','Distance','Time'].map((label,index)=>'<div><small>'+label+'</small><b id="result-'+index+'">'+resultFormat[index](0)+'</b></div>').join('')+'</div>'
+ const previous='<div class="recent-runs"><small>LAST 5 RUNS</small><div>'+history.map(points=>'<span class="recent-run" title="'+points.toLocaleString('en-US')+' points">'+runRatings[runRating(points)][1]+'</span>').join('')+'</div></div>'
+ const unlocks=unlockedThisRun.map(label=>'<div class="map-unlock">'+label+'</div>').join('')
+ return unlocks+rating+stats+previous
+}
+function animateResults(dt){
+ resultTime+=dt
+ const animationTime=reducedMotion?resultRevealTime:resultTime
+ for(let i=0;i<runResult.values.length;i++){
+  const t=clamp01((animationTime-i*.13)/.88),value=runResult.values[i]*(1-(1-t)**3)
+  const label=$('result-'+i),text=resultFormat[i](value)
+  if(label&&label.textContent!==text)label.textContent=text
+ }
+ const beat=Math.min(4,Math.floor(animationTime/.29))
+ if(resultBeat!==beat&&beat<4&&!reducedMotion){
+  resultBeat=beat
+  gameAudio.play('03_countdown_tick',{volume:.46,rate:.76+beat*.12})
+ }
+ if(animationTime>=resultRevealTime&&resultBeat!==5){
+  resultBeat=5
+  $('run-rating')?.classList?.add('is-revealed')
+  gameAudio.play(runResult.rank>=3?'13_runner_complete':'04_start_go',{volume:.67})
+ }
 }
 // Position and aim share one spline. The last tangent is zero at gameplay handoff.
 const introLength=3
@@ -4638,6 +5082,7 @@ function introStep(dt){
 const reasons={caught:'CAUGHT',hole:'FELL INTO A MANHOLE',puddle:'WIPED OUT IN A PUDDLE',gate:'HIT A GATE',roof:'FELL OFF THE ROOF',impact:'COLLISION'}
 let failure,elapsed,pressure,pulse,shake,chain,lives,safeTime
 function fail(reason){
+ updateRunRecords()
  mode='fail';failure=reason;elapsed=0;shake=.22;msg=0
  syncSoundLoops()
  gameAudio.play(reason==='puddle'?'29_puddle_splash':reason==='hole'||reason==='roof'?'28_fall_into_hole':'27_heavy_collision_fall')
@@ -4706,7 +5151,21 @@ function styleRunner(hero,enabled){
  hero.netStyled=enabled
 }
 let started=false
+function updateHeroSelection(){
+ galleryFit=null
+ const locked=!heroUnlocked(selectedHero)
+ $('hero-name').textContent=heroes[selectedHero].name
+ $('hero-lock').hidden=!locked
+ $('hero-selection').className=locked?'is-locked':''
+ const requirement=selectedHero===2?'Collect '+pinkyStarGoal+' stars in one run':'Survive 10 minutes in one run'
+ $('start-run-label').textContent=locked?requirement:'Start run'
+ for(const cmd of ['play','retry']){
+  const control=$('info').querySelector?.('[data-cmd="'+cmd+'"]')
+  if(control)control.disabled=locked
+ }
+}
 function panel(m){
+ if(m==='end'&&lives>0)m='revive'
  if(isMenuScreen(m)&&!isMenuScreen(mode))menuTrackIndex=(menuTrackIndex+1)%menuTracks.length
  mode=m
  if(m==='intro'){
@@ -4720,52 +5179,64 @@ function panel(m){
  const info=$('info')
  info.hidden=['intro','run','fail'].includes(m)
  if(info.hidden){info.innerHTML='';return}
- const btn=(id,label,primary=false,icon='arrow upper-right')=>'<button type="button" data-cmd="'+id+'"'+(primary?' class="primary"':'')+'><span class="button-label">'+label+'</span><span class="button-icon icon-'+icon+'" aria-hidden="true"></span></button>'
+ const launchLabels={play:'start-run-label','launch-map':'launch-map-label'}
+ const btn=(id,label,primary=false,icon='arrow upper-right')=>'<button type="button" data-cmd="'+id+'"'+(primary?' class="primary"':'')+'><span class="button-label"'+(launchLabels[id]?' id="'+launchLabels[id]+'"':'')+'>'+label+'</span><span class="button-icon icon-'+icon+'" aria-hidden="true"></span></button>'
  const restart=btn('retry','Restart',m==='end'&&lives===0,'restart')
  const home=btn('home','Main menu',false,'arrow left')
- const credit='<span class="menu-credit">made by tonyvice_</span>'
- const musicSwitch='<button type="button" class="music-toggle" data-cmd="music">'+musicAction()+'</button>'
+ const credit='<a class="menu-credit" href="https://www.instagram.com/tonyvice_/" target="_blank" rel="noopener noreferrer">made by tonyvice_</a>'
+ const musicSwitch='<button type="button" class="music-toggle" data-cmd="music" aria-label="Music" aria-pressed="'+!gameAudio.musicMuted+'">MUSIC <b>'+musicState()+'</b></button>'
+ const bottom='<div class="menu-bottom"><small class="build-version">BUILD '+buildVersion+'</small>'+credit+musicSwitch+'</div>'
+ const lock=id=>'<span id="'+id+'" class="selection-lock" aria-hidden="true" hidden></span>'
  const title=value=>{
   const heading=value.toUpperCase()
   return '<strong class="menu-title menu-glitch" data-glitch="'+heading+'">'+heading+'</strong>'
  }
- const stats='<div class="menu-stats">'+[['Score',score],['Coins',coins],['Distance',Math.floor(d)+' m'],['Time',Math.max(0,age-introLength).toFixed(1)+' s']].map(([label,value])=>'<div><small>'+label+'</small><b>'+value+'</b></div>').join('')+'</div>'
  if(m==='start'){
   galleryFit=null
-  info.innerHTML='<div class="brand-lockup"><h1 class="brand" aria-label="CODE RUN">'+wordmark+'</h1></div><section class="menu-card"><div class="menu-status"><small class="menu-kicker">'+mapNames[mapIndex].toUpperCase()+'</small>'+musicSwitch+'</div>'+title('City Run')+
-   '<div class="hero-selector" role="group" aria-label="Choose runner"><button type="button" data-cmd="hero-prev" aria-label="Previous runner">‹</button><div><small class="menu-kicker">RUNNER</small><span id="hero-name" aria-live="polite">'+heroes[selectedHero].name+'</span></div><button type="button" data-cmd="hero-next" aria-label="Next runner">›</button></div>'+
+  info.innerHTML='<div class="brand-lockup"><h1 class="brand" aria-label="CODE RUN">'+wordmark+'</h1></div><section class="menu-card main-menu-card"><div class="menu-status main-menu-heading">'+title('City Run')+'<small class="menu-kicker">'+mapNames[mapIndex].toUpperCase()+'</small></div>'+
+   '<div class="hero-selector" role="group" aria-label="Choose runner"><button type="button" data-cmd="hero-prev" aria-label="Previous runner">‹</button><div id="hero-selection"><small class="menu-kicker">RUNNER</small><span class="selection-name"><span id="hero-name" aria-live="polite"></span>'+lock('hero-lock')+'</span></div><button type="button" data-cmd="hero-next" aria-label="Next runner">›</button></div>'+
    btn('play','Start run',true,'play')+btn('levels','Select level')+(started?restart:'')+
-   '<small class="menu-controls">SWIPE OR ARROW KEYS<br><span class="button-icon icon-arrow left" aria-hidden="true"></span> <span class="button-icon icon-arrow" aria-hidden="true"></span> Lane &nbsp; <span class="button-icon icon-arrow up" aria-hidden="true"></span> Jump &nbsp; <span class="button-icon icon-arrow down" aria-hidden="true"></span> Slide</small>'+credit+'</section>'
+   '<small class="menu-controls">SWIPE OR ARROW KEYS <span class="button-icon icon-arrow left" aria-hidden="true"></span> <span class="button-icon icon-arrow" aria-hidden="true"></span> <span class="button-icon icon-arrow up" aria-hidden="true"></span> <span class="button-icon icon-arrow down" aria-hidden="true"></span></small>'+bottom+'</section>'
+  updateHeroSelection()
  }else if(m==='levels'){
   previewIndex=mapIndex;previewTime=0
   info.innerHTML='<div class="map-heading">'+title('Select level')+'</div><section class="menu-card map-card">'+
    '<div class="map-selector" role="group" aria-label="Choose level"><button type="button" data-cmd="map-prev" aria-label="Previous level">‹</button>'+
-   '<div class="map-caption"><small id="map-position" aria-hidden="true"></small><b id="map-name" aria-live="polite"></b><small id="map-detail"></small></div>'+
+   '<div class="map-caption"><small id="map-position" aria-hidden="true"></small><span class="selection-name"><b id="map-name" aria-live="polite"></b>'+lock('map-lock')+'</span><small id="map-detail"></small></div>'+
    '<button type="button" data-cmd="map-next" aria-label="Next level">›</button></div>'+
    btn('launch-map','Start run',true,'play')+btn('back','Back',false,'arrow left')+'</section>'
   updateMapPreviewLabels()
- }else{
-  const heading=m==='pause'?'Run paused':reasons[failure]
-  info.innerHTML='<section class="menu-card">'+(m==='pause'?'<div class="menu-status">'+title(heading)+musicSwitch+'</div>':title(heading))+stats+(m==='pause'?btn('resume','Resume',true,'play'):lives>0?btn('continue','Continue · 1 star',true,'star'):'')+restart+home+(m==='pause'?credit:'')+'</section>'
+ }else if(m==='pause'){
+  info.innerHTML='<section class="menu-card">'+title('Run paused')+btn('resume','Resume',true,'play')+challengeChecklist()+restart+home+bottom+'</section>'
+ }else if(m==='revive'){
+  info.innerHTML='<section class="menu-card revive-card">'+title('Second chance')+'<small class="menu-kicker">'+(reasons[failure]??'RUN INTERRUPTED')+'</small>'+btn('continue','Continue · 1 star',true,'star')+restart+home+'</section>'
+ }else if(m==='end'){
+  resultTime=0;resultBeat=-1
+  runResult={values:[score,coins,d,runTime],rank:runRating(score)}
+  saveRunResult()
+  info.innerHTML='<section class="menu-card results-card">'+title('Run results')+'<small class="menu-kicker">'+(reasons[failure]??'GAME OVER')+'</small>'+resultsPanel()+restart+home+'</section>'
+  animateResults(0)
  }
 }
 function menuCommand(cmd){
  if(cmd==='music'){
   gameAudio.setMusicMuted(!gameAudio.musicMuted)
   const control=$('info').querySelector?.('[data-cmd="music"]')
-  if(control)control.textContent=musicAction()
+  if(control){control.innerHTML='MUSIC <b>'+musicState()+'</b>';control.setAttribute('aria-pressed',String(!gameAudio.musicMuted))}
   gameAudio.play('01_menu_click')
   return
  }
  if(mode==='start'&&(cmd==='hero-prev'||cmd==='hero-next')){
   gameAudio.play('02_character_map_switch')
-  selectHero(selectedHero+(cmd==='hero-next'?1:-1));$('hero-name').textContent=heroes[selectedHero].name;draw();return
+  selectHero(selectedHero+(cmd==='hero-next'?1:-1));updateHeroSelection();draw();return
  }
  if(mode==='levels'&&(cmd==='map-prev'||cmd==='map-next')){
   gameAudio.play('02_character_map_switch')
   previewIndex=(previewIndex+mapNames.length+(cmd==='map-next'?1:-1))%mapNames.length
   previewTime=0;updateMapPreviewLabels();draw();return
  }
+ if(cmd==='launch-map'&&(!mapUnlocked(previewIndex)||!heroUnlocked(selectedHero)))return
+ if(mode==='start'&&(cmd==='play'||cmd==='retry')&&!heroUnlocked(selectedHero))return
  if(cmd&&cmd!=='continue')gameAudio.play('01_menu_click')
  if(cmd==='play'||cmd==='launch-map'){
   const changed=selectMap(cmd==='launch-map'?previewIndex:mapIndex)
@@ -4779,7 +5250,14 @@ function menuCommand(cmd){
  if(cmd==='home'){reset();draw()}
  if(cmd==='resume')panel('run')
 }
-$('info').onclick=e=>menuCommand(e.target.closest('button[data-cmd]')?.dataset.cmd)
+$('info').onclick=e=>{
+ const credit=e.target.closest('a.menu-credit')
+ const app=typeof telegramApp==='undefined'?null:telegramApp
+ if(credit&&typeof app?.openLink==='function'){
+  e.preventDefault();app.openLink(credit.href);return
+ }
+ menuCommand(e.target.closest('button[data-cmd]')?.dataset.cmd)
+}
 $('info').onpointerdown=e=>{
  if(mode!=='levels'||e.target.closest('button'))return
  mapSwipe={id:e.pointerId,x:e.clientX,y:e.clientY}
@@ -4968,10 +5446,13 @@ function awardCoin(o,dz){
   nextCoinMilestone*=10
  }
 }
+const starPickupLimit=points=>3+Math.floor(Math.max(0,points-nightScoreGoal)/2000)
+function canPickStar(){return lives<lifeCap&&runStars<starPickupLimit(score)}
 function updateStars(){
+ const allowed=canPickStar()
  for(const track of tracks){
   const star=track.star,position=track.n*L+star.d
-  if(lives>=lifeCap){star.hit=true;star.a.visible=false;continue}
+  if(!allowed){star.hit=true;star.a.visible=false;continue}
   if(star.spawned||track.n%2===0||track.n%8===1)continue
   if(lives>0&&track.n%8!==5)continue
   const ahead=position-d
@@ -4996,6 +5477,9 @@ function animateCoins(){
  }
 }
 function reset(startMode='start',opening){
+ if(runTime>0)saveProgress()
+ unlockedThisRun.length=challengeToasts.length=0
+ runResult=null;resultSaved=false;runTime=runStars=0
  if(slide>0)gameAudio.stop('08_slide')
  showGo=startMode!=='run'
  boost=boostType=nitro=showcaseTime=safeTime=0
@@ -5031,7 +5515,7 @@ function reset(startMode='start',opening){
  if(startMode!=='start')draw()
 }
 function continueRun(){
- if(mode!=='end'||lives===0)return false
+ if(mode!=='revive'||lives===0)return false
  const preferred=current(d).plan.safe
  const clearRunway=Math.max(6,speed*.45)
  const candidates=lanes.map(l=>{
@@ -5066,19 +5550,25 @@ function continueRun(){
 }
 function action(a){
  if(mode==='fail'){if(elapsed<.52)return;panel('end')}
- if(mode==='end'){if(a==='pause'){reset();draw()}else if(!continueRun())reset('countdown');return}
+ if(mode==='revive'||mode==='end'){
+  if(a==='pause'){reset();draw()}
+  else if(mode==='revive')continueRun()
+  else reset('countdown')
+  return
+ }
  if(mode==='levels'){
   if(a==='pause')menuCommand('back')
   else if(a===null)menuCommand('launch-map')
   return
  }
- if(mode==='start'){started=true;panel('intro');draw();return}
+ if(mode==='start'){if(heroUnlocked(selectedHero)){started=true;panel('intro');draw()}return}
  if(mode==='intro')return
  if(mode==='pause'){panel('run');return}
  if(a==='pause'){gameAudio.play('01_menu_click');panel('pause')}
  else if(droneRide>0){if(typeof a==='number')lane=Math.max(-1,Math.min(1,lane+a))}
  else if(a==='jump')buffer=.17
  else if(a==='slide'){
+ if(slide<=0)progressChallenge('slides')
  if(slide>0)gameAudio.stop('08_slide')
  buffer=0;slide=.76;v=-17;grace=0;nextSlideDust=age
  gameAudio.play('08_slide',{minimumInterval:0})
@@ -5117,6 +5607,7 @@ function catchDayDrone(){
  if(!drone||drone.used||Math.abs(d-track.n*L-drone.at)>.92||Math.abs(x-drone.lane*2)>.72)return
  droneCatchPosition.set(drone.lane*2,H+dayDroneGripOffset+.62+Math.sin(age*3)*.10,d-track.n*L-drone.at)
  drone.used=true;droneRide=dayDroneDuration;speed=routeMaxSpeed
+ progressChallenge('drone')
  buffer=slide=pressure=0
  syncSoundLoops()
  celebrate('DRONE RIDE · '+secondsLeft(droneRide),'rare',3,1.3)
@@ -5151,6 +5642,7 @@ function guideDayDrone(dt,px){
 // Keep the distance profile for jump arcs. Only the time spent in flight changes.
 const cruise=(pos,points)=>Math.min(16,pace(pos)+.25*Math.floor(points/100))
 function tick(dt){
+ runTime+=dt
  const pacePoints=score-coins+rawCoins,oldTier=Math.floor(pacePoints/100)
  age+=dt;msg-=dt;slow=Math.max(0,slow-dt)
  landingTime=Math.max(0,landingTime-dt)
@@ -5271,12 +5763,14 @@ function tick(dt){
  const rideCoin=riding&&inReach&&o.value>0&&!o.arc&&Math.abs(ground(t.n*L+o.d,o.l*2)-o.y)<.8
  if(!attracted&&!touched&&!rideCoin)continue
  if(o.life){
-  if(lives<lifeCap){
-   lives++;starCoinMark=rawCoins;gameAudio.play('14_star');celebrate('★ EXTRA STAR','star',2,1.65)
+  if(canPickStar()){
+   lives++;runStars++;starCoinMark=rawCoins;gameAudio.play('14_star');celebrate('★ EXTRA STAR','star',2,1.65)
+   progressChallenge('stars')
   }
   o.hit=true;o.a.visible=false;continue
  }
  if(o.reward){
+  progressChallenge(o.reward==='magnet'?'magnet':'x'+o.reward)
   if(o.reward==='magnet'){
    magnet=magnetDuration;gameAudio.play('20_magnet_on');syncSoundLoops()
    celebrate('COIN PULL','magnet',3,1.45,'MAGNET',()=>magnet)
@@ -5289,6 +5783,7 @@ function tick(dt){
   o.hit=true;o.a.visible=false;continue
  }
  if(o.energy){
+  progressChallenge(o.energy===6?'purple':'blue')
   boost=boostType=o.energy;o.hit=true;o.a.visible=false
   gameAudio.play(boostType===6?'17_energy_purple':'16_energy_blue')
   celebrate('ENERGY BOOST',boostType===6?'energy rare':'energy',3,1.45,'+25%',()=>boost)
@@ -5312,6 +5807,7 @@ function tick(dt){
  retireRouteLetter(o,t.n*L+o.d);routeLettersChanged=true
  if(count===fullWord){
   score+=100;note('RUNNER +100 · NITRO READY')
+  progressChallenge('runner')
   hideRouteLetters()
  }
  }
@@ -5321,6 +5817,7 @@ function tick(dt){
  }
  }
  if(routeLettersChanged)refreshRouteLetters()
+ updateRunRecords();animateChallengeToast()
  const currentPoints=score-coins+rawCoins
  if(Math.floor(currentPoints/100)>oldTier&&msg<=0&&cruise(d,currentPoints)>cruise(d,oldTier*100))
   note('SPEED UP ↑')
@@ -5328,6 +5825,7 @@ function tick(dt){
 function draw(){
  if(mode==='start'){drawGallery();return}
  if(mode==='levels'){drawMapPreview();return}
+ if(mode==='end'){drawRunResults();return}
  const hero=heroes[selectedHero],stage=hero.stage
  if(stage.parent!==scene){scene.add(stage);stage.rotation.y=0}
  styleRunner(hero,net)
@@ -5410,8 +5908,13 @@ function draw(){
  chase({distance,age,trailX,trailLean,pressure,caught:failure==='caught'?f:0,ground,night,net})
  if(droneRide>0)chase.actor.visible=false
  poseTime=age
- shadow.position.set(x+.29,ground(d,x)+.02,.37)
- shadow.visible=poseFailure!=='hole'&&!net
+ shadow.visible=!failure&&!net
+ if(shadow.visible){
+  const shadowX=x+.29,shadowDistance=distance-.37
+  const surface=ground(shadowDistance,shadowX)
+  const shadowFloor=surface<=y+.05?surface:trackGround(shadowDistance,shadowX)
+  shadow.position.set(shadowX,shadowFloor<=y+.05?shadowFloor+.02:.02,.37)
+ }
  // Follow the surface, never the jump apex. Bridge undersides are above 8 m.
  const base=droneRide>0?Math.max(0,y-.45):Math.min(H,y,Math.max(ground(d,x),camY))
  camY+=(base-camY)*(1-Math.exp(-dt*9))
@@ -5533,6 +6036,7 @@ function frame(now){
  else if(mode==='levels'&&!document.hidden){previewTime+=dt;draw()}
  else if(mode==='intro'&&!document.hidden){introStep(dt);draw()}
  else if(mode==='fail'){animateFailure(dt);draw()}
+ else if(mode==='end'&&!document.hidden){animateResults(dt);draw()}
  else if(mode==='run'){
  while(dt>0&&mode==='run'){tick(Math.min(dt,1/100));dt-=.01}
  draw()
