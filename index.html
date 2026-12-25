@@ -143,8 +143,9 @@ header,footer{
 header{
  top:var(--top);
  display:grid;
- grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) 44px;
- gap:5px;
+ grid-template-columns:minmax(0,1.04fr) minmax(0,1fr) 44px;
+ grid-template-rows:minmax(44px,auto) auto;
+ gap:4px;
 }
 .hud-chip,#speed,#danger,.route{
  background:#151327ee;
@@ -153,27 +154,42 @@ header{
 }
 .hud-chip{
  min-width:0;
- padding:6px 8px;
+ padding:3px 5px;
  display:grid;
  align-content:center;
- gap:4px;
+ gap:2px;
  --bevel:6px;
 }
-.hud-score{border-left:2px solid var(--lime)}
-#score{
+.hud-score{
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+ column-gap:5px;
+ border-left:2px solid var(--lime);
+}
+.hud-stat{
+ container-type:inline-size;
+ display:grid;
+ align-content:center;
+ gap:1px;
+ min-width:0;
+}
+.hud-stat+.hud-stat{padding-left:5px;border-left:1px solid var(--line)}
+.hud-stat .micro{letter-spacing:.065em;white-space:nowrap}
+#score,#coins{
+ display:block;
+ min-width:0;
  width:max-content;
- color:var(--white);
- font-size:clamp(12px,4cqw,20px);
- line-height:1;
+ font:800 clamp(8px,calc(150cqw / max(4,var(--digits,4))),var(--stat-max,21px))/1 var(--menu);
  font-variant-numeric:tabular-nums;
+ white-space:nowrap;
+}
+#score{
+ color:var(--white);
  transition:transform 90ms,color 90ms;
  transform-origin:left center;
 }
 #score.pop{color:var(--lime);transform:scale(1.09)}
-.coin-total{display:flex;align-items:center;gap:4px;color:var(--lime)}
-.coin-total [aria-hidden]{font:700 clamp(6px,1.8cqw,8.25px)/1 var(--mono)}
-#coins{font:800 clamp(23px,7.8cqw,38px)/1 var(--menu);font-variant-numeric:tabular-nums}
-.hud-word{text-align:center}
+#coins{color:var(--lime);--stat-max:24px}
+.hud-word{text-align:center;padding-inline:3px}
 #nitro-panel{position:relative;isolation:isolate}
 #nitro-trigger{
  position:absolute;
@@ -183,8 +199,8 @@ header{
  display:grid;
  align-content:center;
  grid-template-columns:minmax(0,1fr);
- gap:4px;
- padding:4px;
+ gap:2px;
+ padding:2px 3px;
  border:1px solid var(--lime);
  background:linear-gradient(115deg,#141822,#344407);
  color:var(--white);
@@ -202,10 +218,10 @@ header{
  color:var(--lime);
  white-space:nowrap;
 }
-.nitro-label{font:800 clamp(17px,6.3cqw,28px)/1 var(--menu);letter-spacing:0}
+.nitro-label{font:800 clamp(12px,4.8cqw,25px)/1 var(--menu);letter-spacing:0}
 .nitro-arrow{
  --arrow-pulse:2px;
- font-size:clamp(13px,4.7cqw,22px);
+ font-size:clamp(9px,3.7cqw,17px);
  animation:nitro-arrow .55s ease-in-out infinite alternate;
 }
 .nitro-arrow.left{--arrow-pulse:-2px}
@@ -246,7 +262,7 @@ header{
  place-items:center;
  min-width:0;
  width:clamp(10px,4.7cqw,22px);
- padding:2px 0 3px;
+ padding:1px 0 2px;
  border-bottom:1px solid #506772;
 }
 #letters .filled{
@@ -282,16 +298,16 @@ header{
  display:flex;
  flex-wrap:wrap;
  align-items:center;
- gap:2px 6px;
+ gap:1px 4px;
  min-width:0;
- padding:5px 7px;
+ padding:2px 5px;
  color:var(--white);
  font-size:clamp(8px,2.8cqw,13px);
  white-space:nowrap;
  font-variant-numeric:tabular-nums;
 }
 .boost-time{font-size:.9em}
-#boost-meter{flex-basis:100%}
+#boost-meter{flex-basis:100%;margin-top:0}
 #speed.boost.short{background:#053745;border-color:var(--cyan);color:var(--cyan)}
 #speed.boost.long{background:#422051;border-color:#e6abff;color:#f0d7ff}
 #danger{
@@ -299,8 +315,8 @@ header{
  display:grid;
  grid-template-columns:auto minmax(0,1fr);
  align-items:center;
- gap:7px;
- padding:4px 7px;
+ gap:5px;
+ padding:2px 5px;
 }
 #danger .micro{color:var(--alert)}
 .pursuit-track,.route-track{overflow:hidden}
@@ -793,15 +809,9 @@ main:not(.run) :is(#reward-pop,#notice,#magnet-edge){display:none}
  display:block;
  height:100%;
  background:repeating-linear-gradient(90deg,var(--rank-color) 0 calc(20% - 3px),transparent calc(20% - 3px) 20%);
- transform:scaleX(0);
- transform-origin:left;
+ clip-path:inset(0 calc(100% - var(--rating-fill,0%)) 0 0);
 }
 .run-rating.is-revealed .rating-grade{animation:rank-stamp .36s cubic-bezier(.15,.83,.4,1.2) both}
-.run-rating.is-revealed .rating-meter::before{
- clip-path:inset(0 calc(100% - var(--rating,0)*20%) 0 0);
- transform:scaleX(1);
- transition:transform .28s ease-out;
-}
 @keyframes rank-stamp{
  from{opacity:0;transform:scale(1.7) skewX(-12deg)}
  to{opacity:1;transform:scale(1) skewX(0)}
@@ -818,9 +828,44 @@ main:not(.run) :is(#reward-pop,#notice,#magnet-edge){display:none}
  background:#191634;
  font:800 clamp(10px,3.1cqw,14px)/1 var(--display);
 }
-#info .results-card .menu-stats>div:first-child b{color:var(--white)}
-#info .results-card .menu-stats b{font-size:clamp(10px,3.55cqw,20px)}
+.result-step{
+ display:grid;
+ grid-template-rows:0fr;
+ opacity:0;
+ overflow:hidden;
+ transition:grid-template-rows .22s ease-out,opacity .18s ease-out;
+}
+.result-step.is-visible{grid-template-rows:1fr;opacity:1}
+.result-step>div{min-height:0;overflow:hidden}
+.result-stats{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:0 6px;
+}
+.result-stat{
+ margin:3px 0;
+ padding:5px 4px 5px 6px;
+ border-left:1px solid var(--line);
+ background:#15132c88;
+ color:var(--lime);
+ font-variant-numeric:tabular-nums;
+}
+.result-stat b{
+ display:inline-block;
+ font-size:clamp(10px,3.45cqw,20px);
+ white-space:nowrap;
+ transform-origin:left center;
+}
+.result-step:first-child .result-stat b{color:var(--white)}
+.result-step.is-done .result-stat b{animation:result-count-stamp .22s ease-out both}
+.result-step :is(.map-unlock,.run-rating,.recent-runs){margin-block:3px}
+@keyframes result-count-stamp{
+ 45%{transform:scale(1.15);text-shadow:0 0 9px currentColor}
+}
 .map-unlock{
+ position:relative;
+ isolation:isolate;
+ overflow:hidden;
  padding:5px 7px;
  border:1px solid var(--lime);
  border-left-width:3px;
@@ -828,6 +873,24 @@ main:not(.run) :is(#reward-pop,#notice,#magnet-edge){display:none}
  color:var(--lime);
  font:700 clamp(11px,3.4cqw,16px)/1.15 var(--menu);
  letter-spacing:.06em;
+}
+.map-unlock::before{
+ content:"";
+ position:absolute;
+ inset:0;
+ z-index:-1;
+ transform:scaleX(0);
+ transform-origin:left;
+ background:linear-gradient(90deg,#ceff1820,#ceff1870);
+}
+.result-step.is-visible .map-unlock::before{animation:unlock-fill .61s ease-out both}
+.result-step.is-visible .map-unlock{animation:unlock-glow .61s ease-out}
+@keyframes unlock-fill{
+ 60%{transform:scaleX(1);opacity:1}
+ to{transform:scaleX(1);opacity:.28}
+}
+@keyframes unlock-glow{
+ 62%{box-shadow:inset 0 0 14px #ceff1890;text-shadow:0 0 6px #ceff1880}
 }
 @media (max-height:620px){
  .challenge-list{gap:2px 4px}
@@ -837,12 +900,13 @@ main:not(.run) :is(#reward-pop,#notice,#magnet-edge){display:none}
 }
 @container (max-width:290px){
  .challenge-list>li:first-child{grid-column:1/-1}
- #info .results-card .menu-stats{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:5px}
- #info .results-card .menu-stats>div:nth-child(odd){padding-inline-start:0;border-inline-start:0}
+ .result-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (prefers-reduced-motion:reduce){
  .run-rating.is-revealed .rating-grade{animation:none}
- .run-rating.is-revealed .rating-meter::before{transition:none}
+ .result-step{transition:none}
+ .result-step.is-done .result-stat b,.result-step.is-visible .map-unlock,
+ .result-step.is-visible .map-unlock::before{animation:none}
 }
 #info .menu-controls,#info section small:last-child{
  margin-top:3px;
@@ -971,7 +1035,7 @@ main:not(.run) #danger{grid-column:2}
  #info button{min-height:34px}
 }
 @media (prefers-reduced-motion:reduce){#score{transition:none}}
-#lives{color:#ff64bd;font-size:clamp(9px,2.7cqw,13px);letter-spacing:.13em}
+#lives{margin-left:auto;color:#ff64bd;font-size:clamp(9px,2.55cqw,12px);letter-spacing:.08em}
 #lives-full{text-shadow:0 0 4px #ff2598,0 0 9px #ff2598,0 0 14px #ff258da8}
 #lives-empty{color:#d795b9}
 .hero-selector{
@@ -1101,7 +1165,10 @@ main::after{
  <div id="magnet-edge" aria-hidden="true" hidden></div>
  <div id="countdown" hidden></div>
  <header aria-label="Run status">
-  <div class="hud-chip hud-score"><span class="micro">Score</span><span id="score"></span><span class="coin-total"><span aria-hidden="true">●</span><span id="coins" aria-label="Coins"></span></span><span id="lives" aria-label="Continue stars"><span id="lives-full"></span><span id="lives-empty"></span></span></div>
+  <div class="hud-chip hud-score">
+   <div class="hud-stat"><span class="micro">Score</span><span id="score"></span></div>
+   <div class="hud-stat"><span class="micro">Coins</span><span id="coins"></span></div>
+  </div>
   <div id="nitro-panel" class="hud-chip hud-word">
    <span class="micro">Letters</span><span id="letters"><span id="letter-0">R</span><span id="letter-1">U</span><span id="letter-2">N</span><span id="letter-3">N</span><span id="letter-4">E</span><span id="letter-5">R</span></span>
    <button id="nitro-trigger" type="button" aria-label="Activate RUNNER nitro" hidden disabled>
@@ -1110,7 +1177,7 @@ main::after{
    <span id="nitro-time" hidden></span><div id="nitro-meter" class="effect-meter" hidden><i id="nitro-fill"></i></div>
   </div>
   <button id="pause" type="button" aria-label="Pause"><span class="button-icon icon-pause" aria-hidden="true"></span></button>
-  <div id="speed" aria-label="Speed"><span id="speed-value"></span><span id="boost-time" class="boost-time" hidden></span><span id="boost-meter" class="effect-meter" hidden><i id="boost-fill"></i></span></div>
+  <div id="speed"><span id="speed-value" aria-label="Speed"></span><span id="boost-time" class="boost-time" hidden></span><span id="lives" aria-label="Continue stars"><span id="lives-full"></span><span id="lives-empty"></span></span><span id="boost-meter" class="effect-meter" hidden><i id="boost-fill"></i></span></div>
   <div id="danger" role="group" aria-label="Pursuit pressure">
    <span class="micro">Pursuit</span><div class="pursuit-track"><div id="alert"></div></div>
   </div>
@@ -4401,7 +4468,7 @@ const wordmark=`<svg class="wordmark" viewBox="0 0 584 58" aria-hidden="true">
 const nightMap=1,netMap=2
 const mapNames=['Endless City','Night Circuit','NEO'],sceneryLimit=6,mapScenery=mapNames.map(()=>new Map())
 const nightScoreGoal=3000,neoScoreGoal=5000,pinkyStarGoal=8,quackerTimeGoal=600
-const buildVersion='0.2.3',progressKey='code-run-progress-v1'
+const buildVersion='0.2.4',progressKey='code-run-progress-v1'
 const neoChallenges=[
  ['blue','Blue Energy',1],['purple','Purple Energy',1],['magnet','Coin Magnet',1],
  ['x2','×2 Multiplier',1],['x5','×5 Multiplier',1],['runner','Complete RUNNER',1],
@@ -5014,7 +5081,7 @@ function drawRunResults(){
  renderGame(world,resultCamera)
 }
 const reducedMotion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches??false
-const resultRevealTime=1.42
+const resultStart=.16,resultCountTime=.47,resultMetricStep=.71,resultUnlockStep=.65,resultRankFill=.55
 const resultFormat=[value=>Math.floor(value).toLocaleString('en-US'),value=>Math.floor(value).toLocaleString('en-US'),
  value=>Math.floor(value).toLocaleString('en-US')+' m',value=>value.toFixed(1)+' s']
 let runTime=0,runStars=0
@@ -5026,29 +5093,60 @@ function saveRunResult(){
 function resultsPanel(){
  const [ ,grade]=runRatings[runResult.rank]
  const history=progress.recent
- const rating='<div class="run-rating" id="run-rating" data-rank="'+grade+'" aria-label="'+grade+' rank"><span class="rating-grade">'+grade+'</span><span>RUN RATING</span><i class="rating-meter" style="--rating:'+(runResult.rank+1)+'" aria-hidden="true"></i></div>'
- const stats='<div class="menu-stats">'+['Score','Coins','Distance','Time'].map((label,index)=>'<div><small>'+label+'</small><b id="result-'+index+'">'+resultFormat[index](0)+'</b></div>').join('')+'</div>'
+ const rating='<div class="run-rating" id="run-rating" data-rank="'+grade+'" aria-label="'+grade+' rank"><span class="rating-grade">'+grade+'</span><span>RUN RATING</span><i class="rating-meter" aria-hidden="true"></i></div>'
+ const step=(id,content)=>'<div class="result-step" id="'+id+'" aria-hidden="true"><div>'+content+'</div></div>'
+ const stats='<div class="result-stats">'+['Score','Coins','Distance','Time'].map((label,index)=>step('result-metric-'+index,
+  '<div class="result-stat"><small>'+label+'</small><b id="result-'+index+'">'+resultFormat[index](0)+'</b></div>')).join('')+'</div>'
  const previous='<div class="recent-runs"><small>LAST 5 RUNS</small><div>'+history.map(points=>'<span class="recent-run" title="'+points.toLocaleString('en-US')+' points">'+runRatings[runRating(points)][1]+'</span>').join('')+'</div></div>'
- const unlocks=unlockedThisRun.map(label=>'<div class="map-unlock">'+label+'</div>').join('')
- return unlocks+rating+stats+previous
+ const unlocks=unlockedThisRun.map((label,index)=>step('result-unlock-'+index,'<div class="map-unlock">'+label+'</div>')).join('')
+ return '<div class="result-sequence">'+stats+unlocks+step('result-rank',rating)+step('result-history',previous)+'</div>'
+}
+function revealResult(id){
+ const element=$(id)
+ element.classList?.add('is-visible')
+ if(element.getAttribute?.('aria-hidden')!=='false')element.setAttribute?.('aria-hidden','false')
+ return element
+}
+function playResultCue(beat,sound,options){
+ if(reducedMotion||beat<=resultBeat)return
+ resultBeat=beat;gameAudio.play(sound,options)
 }
 function animateResults(dt){
  resultTime+=dt
- const animationTime=reducedMotion?resultRevealTime:resultTime
+ const time=reducedMotion?Infinity:resultTime-resultStart
  for(let i=0;i<runResult.values.length;i++){
-  const t=clamp01((animationTime-i*.13)/.88),value=runResult.values[i]*(1-(1-t)**3)
+  const elapsed=time-i*resultMetricStep
+  if(elapsed<0)break
+  const metric=revealResult('result-metric-'+i)
+  const t=clamp01(elapsed/resultCountTime),value=runResult.values[i]*(1-(1-t)**2)
   const label=$('result-'+i),text=resultFormat[i](value)
-  if(label&&label.textContent!==text)label.textContent=text
+  if(label.textContent!==text)label.textContent=text
+  if(t===1)metric.classList?.add('is-done')
+  if(elapsed<resultMetricStep){
+   const click=Math.floor(elapsed/.075)
+   if(t<1)playResultCue(i*10+click,'03_countdown_tick',{volume:.39,rate:1.04+click*.045})
+   else playResultCue(i*10+9,'11_coin_10',{volume:.45,rate:1.13})
+  }
  }
- const beat=Math.min(4,Math.floor(animationTime/.29))
- if(resultBeat!==beat&&beat<4&&!reducedMotion){
-  resultBeat=beat
-  gameAudio.play('03_countdown_tick',{volume:.46,rate:.76+beat*.12})
+ const unlockTime=time-runResult.values.length*resultMetricStep
+ for(let i=0;i<unlockedThisRun.length;i++){
+  const elapsed=unlockTime-i*resultUnlockStep
+  if(elapsed<0)break
+  revealResult('result-unlock-'+i)
+  if(elapsed<resultUnlockStep)playResultCue(40+i,'13_runner_complete',{volume:.72,rate:1+i*.06})
  }
- if(animationTime>=resultRevealTime&&resultBeat!==5){
-  resultBeat=5
-  $('run-rating')?.classList?.add('is-revealed')
-  gameAudio.play(runResult.rank>=3?'13_runner_complete':'04_start_go',{volume:.67})
+ const ratingTime=unlockTime-unlockedThisRun.length*resultUnlockStep
+ if(ratingTime>=0){
+  revealResult('result-rank')
+  const rating=$('run-rating')
+  const fill=clamp01(ratingTime/resultRankFill)
+  rating.style.setProperty?.('--rating-fill',String(fill*(runResult.rank+1)*20)+'%')
+  if(fill<1)playResultCue(50+Math.floor(fill*(runResult.rank+1)),'03_countdown_tick',{volume:.43,rate:1.28})
+  else{
+   rating.classList?.add('is-revealed')
+   revealResult('result-history')
+   playResultCue(60,runResult.rank>=3?'13_runner_complete':'04_start_go',{volume:.73})
+  }
  }
 }
 // Position and aim share one spline. The last tangent is zero at gameplay handoff.
@@ -5606,7 +5704,7 @@ function catchDayDrone(){
  const track=current(d),drone=track.plan.drone
  if(!drone||drone.used||Math.abs(d-track.n*L-drone.at)>.92||Math.abs(x-drone.lane*2)>.72)return
  droneCatchPosition.set(drone.lane*2,H+dayDroneGripOffset+.62+Math.sin(age*3)*.10,d-track.n*L-drone.at)
- drone.used=true;droneRide=dayDroneDuration;speed=routeMaxSpeed
+ drone.used=true;droneRide=dayDroneDuration;speed=routeMaxSpeed*scoreSpeedFactor(score)
  progressChallenge('drone')
  buffer=slide=pressure=0
  syncSoundLoops()
@@ -5641,6 +5739,7 @@ function guideDayDrone(dt,px){
 }
 // Keep the distance profile for jump arcs. Only the time spent in flight changes.
 const cruise=(pos,points)=>Math.min(16,pace(pos)+.25*Math.floor(points/100))
+const scoreSpeedFactor=points=>1+Math.floor(points/5000)*.10
 function tick(dt){
  runTime+=dt
  const pacePoints=score-coins+rawCoins,oldTier=Math.floor(pacePoints/100)
@@ -5656,7 +5755,7 @@ function tick(dt){
   nitro=Math.max(0,nitro-dt)
   if(nitro<=1e-8){nitro=0;finishNitro()}
  }
- const target=nitro>0||droneRide>0?routeMaxSpeed:cruise(d,pacePoints)*(boost>0?1.25:1)
+ const target=(nitro>0||droneRide>0?routeMaxSpeed:cruise(d,pacePoints)*(boost>0?1.25:1))*scoreSpeedFactor(score)
  const acceleration=nitro>0?22:boost>0?11:3
  speed+=Math.max(-7*dt,Math.min(target-speed,dt*acceleration))
  const tempo=Math.max(1,speed/12)
@@ -5942,8 +6041,11 @@ function draw(){
  $('alert').style.clipPath='inset(0 '+(8-Math.ceil(clamp01(pressure)*8))*12.5+'% 0 0)'
  animateCoins()
  $('score').className=pulse>0?'pop':''
- $('score').textContent=String(score)
- $('coins').textContent=String(coins)
+ for(const [id,value] of [['score',score],['coins',coins]]){
+  const label=$(id),text=String(value)
+  if(label.textContent===text)continue
+  label.textContent=text;label.style.setProperty?.('--digits',text.length)
+ }
  const multiplierHud=$('multiplier-status'),rewardBanner=$('reward-pop')
  $('power-status').hidden=magnet<=0&&multiplierTime<=0&&droneRide<=0
  $('magnet-edge').hidden=magnet<=0
