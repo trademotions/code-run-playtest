@@ -2018,45 +2018,22 @@ function makeDistrict(T){
  ]
  const adColors=[...neonColors,0xffac38,0x899cff,0xff7270]
  const adClock={value:0}
- function prepareBridgeMaps(){
-  if(maps.bridgeRoad)return
-  const stripe=(ctx,x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
-  function deck(ctx,panel){
-   stripe(ctx,0,0,128,256,panel?'#728698':'#657989')
-   for(let y=0;y<256;y+=16){
-    stripe(ctx,0,y,128,1,'#405468')
-    stripe(ctx,0,y+1,128,1,'#a2b3c0')
-    for(let x=3+(y%3)*3;x<125;x+=16)
-     stripe(ctx,x,y+7+(x%5),2+x%6,1,'#8ca0af')
-   }
-   for(const x of [3,124])stripe(ctx,x,0,1,256,panel?'#85dfe8':'#f3d16b')
-   for(const x of [42,85]){
-    stripe(ctx,x-1,0,3,256,'#4d6376')
-    for(let y=3;y<256;y+=32)stripe(ctx,x,y,1,15,'#bfd0da')
-   }
-   for(const x of [8,112])for(let y=7;y<256;y+=64)
-    for(let i=0;i<8;i++)stripe(ctx,x+i,y+(i>>1),1,3,panel?'#8fd4e0':'#e5bf58')
+ function prepareCanalMap(){
+  if(maps.canal)return
+  const surface=document.createElement('canvas');surface.width=128;surface.height=256
+  const ctx=surface.getContext('2d')
+  const stripe=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
+  stripe(0,0,128,256,'#33748d')
+  for(let y=0;y<256;y+=3){
+   const ripple=(y*137)%149-12
+   stripe(ripple,y,10+y%23,1,y%4===0?'#62a5b3':'#4a91a5')
+   stripe((ripple+55)%128,y+1,15+y%17,1,'#2c627e')
   }
-  for(const [name,paint] of [
-   ['bridgeRoad',ctx=>deck(ctx,false)],
-   ['panelRoad',ctx=>deck(ctx,true)],
-   ['canal',ctx=>{
-    stripe(ctx,0,0,128,256,'#33748d')
-    for(let y=0;y<256;y+=3){
-     const ripple=(y*137)%149-12
-     stripe(ctx,ripple,y,10+y%23,1,y%4===0?'#62a5b3':'#4a91a5')
-     stripe(ctx,(ripple+55)%128,y+1,15+y%17,1,'#2c627e')
-    }
-   }]
-  ]){
-   const surface=document.createElement('canvas');surface.width=128;surface.height=256
-   paint(surface.getContext('2d'))
-   const map=new T.CanvasTexture(surface);map.colorSpace=T.SRGBColorSpace
-   map.magFilter=T.NearestFilter;map.minFilter=T.NearestMipmapLinearFilter
-   map.wrapS=map.wrapT=T.RepeatWrapping
-   if(name==='canal')map.repeat.set(5,2)
-   maps[name]=map
-  }
+  const map=new T.CanvasTexture(surface);map.colorSpace=T.SRGBColorSpace
+  map.magFilter=T.NearestFilter;map.minFilter=T.NearestMipmapLinearFilter
+  map.wrapS=map.wrapT=T.RepeatWrapping
+  map.repeat.set(5,2)
+  maps.canal=map
  }
  function prepareNightMaps(){
   if(maps.wetRoad)return
@@ -2242,19 +2219,18 @@ function makeDistrict(T){
   const roadBridge=kind?{kind,start:16,end:56}:null
   const streetLength=72,roadWidth=6.4
   const asphalt=mat(night?'wetRoad':'asphalt',0xffffff,false)
+  B(0,-.12,-streetLength/2,roadWidth,.24,streetLength,asphalt)
   if(roadBridge){
    const {start,end}=roadBridge,length=end-start,center=-(start+end)/2
    labels.userData.roadBridge=roadBridge
-   prepareBridgeMaps()
-   B(0,-.12,-start/2,roadWidth,.24,start,asphalt)
-   B(0,-.12,-(end+streetLength)/2,roadWidth,.24,streetLength-end,asphalt)
-   B(0,-.24,center,roadWidth,.48,length,mat(kind==='panel'?'panelRoad':'bridgeRoad',0xffffff,false))
+   prepareCanalMap()
+   B(0,-.36,center,roadWidth,.24,length,'steel')
    B(0,-5.7,center,70,.15,length,mat('canal',0xffffff,false))
    for(const z of [-start,-end]){
     B(0,-2.85,z,70,5.7,.35,'concrete')
     B(0,-.18,z,roadWidth,.32,.6,'steel')
    }
-  }else B(0,-.12,-streetLength/2,roadWidth,.24,streetLength,asphalt)
+  }
   const zones=zonesFor(variant)
   const bays=[]
   labels.userData.bays=bays
@@ -4130,11 +4106,12 @@ const wordmark=`<svg class="wordmark" viewBox="0 0 584 58" aria-hidden="true">
 // Build the visible streets by their world index, independent of the recycled gameplay tracks.
 const nightMap=1,netMap=2
 const mapNames=['Endless City','Night Circuit','NET'],sceneryLimit=6,mapScenery=mapNames.map(()=>new Map())
-const dayStreetCache=new Map(),dayStreetFeatures=[1,2,4,0,3,5],dayStreetHistory=[]
+const dayStreetCache=new Map(),dayStreetFeatures=[1,0,0,0,1,1,2,4],dayStreetHistory=[]
+const bridgeInterval=9
 const mapDetails=['Day · Clear · Manholes','Night · Rain · Puddles','Cyberspace · Grid · Manholes']
 let mapIndex=0,night=false,net=false,sceneryCache=mapScenery[0],rain,runOpening=0,lastPlayedOpening=0
 function sceneryFor(n,index=mapIndex,dayFeatures=false){
- const variant=n%sceneryLimit,cache=dayFeatures?dayStreetCache:mapScenery[index]
+ const variant=dayFeatures?n:n%sceneryLimit,cache=dayFeatures?dayStreetCache:mapScenery[index]
  if(!cache.has(variant)){
   const scenery=index===netMap?sceneryFor(variant,0).clone(true):new T.Group()
   if(index===netMap)netArt.apply(scenery,true)
@@ -4144,11 +4121,12 @@ function sceneryFor(n,index=mapIndex,dayFeatures=false){
  return cache.get(variant)
 }
 function prepareScenery(cache=mapIndex===0?dayStreetCache:sceneryCache){
- if(typeof requestIdleCallback!=='function'||cache.size===sceneryLimit)return
+ const isDay=cache===dayStreetCache,limit=isDay?dayStreetFeatures.length:sceneryLimit
+ if(typeof requestIdleCallback!=='function'||cache.size===limit)return
  requestIdleCallback(()=>{
   if(cache!==(mapIndex===0?dayStreetCache:sceneryCache))return
-  const next=Array.from({length:sceneryLimit},(_,i)=>i).find(i=>!sceneryCache.has(i))
-  if(next!==undefined){sceneryFor(next,mapIndex,mapIndex===0);prepareScenery(cache)}
+  const next=Array.from({length:limit},(_,i)=>i).find(i=>!cache.has(i))
+  if(next!==undefined){sceneryFor(next,mapIndex,isDay);prepareScenery(cache)}
  })
 }
 // Block glyph outlines become solid, bevelled collectibles with distinct edge material.
@@ -4669,12 +4647,12 @@ function pickupTint(item){
 function place(t,n){
  const variedDay=mapIndex===0&&runOpening>0
  const historySlot=n%sceneryLimit
- const available=variedDay?dayStreetFeatures.map((_,i)=>i).filter(i=>
+ const available=variedDay?Array.from({length:sceneryLimit},(_,i)=>i).filter(i=>
   i!==dayStreetHistory[historySlot]&&(!dayStreetCache.has(i)||!tracks.some(track=>track.scenery===dayStreetCache.get(i)))
  ):null
- const bridge=n===0?2:n===1?4:0
- const matchingBridge=bridge&&available?.filter(i=>dayStreetFeatures[i]&bridge)
- const variant=variedDay?choose(matchingBridge?.length?matchingBridge:available):n+runOpening
+ const hasBridge=variedDay&&(n+1)%bridgeInterval===0
+ const variant=hasBridge?sceneryLimit+(Math.floor(n/bridgeInterval)+runOpening-1)%2
+  : variedDay?choose(available):n+runOpening
  if(variedDay)dayStreetHistory[historySlot]=variant
  const scenery=sceneryFor(variant,mapIndex,variedDay)
  if(t.scenery!==scenery){
