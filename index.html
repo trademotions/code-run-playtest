@@ -665,7 +665,18 @@ main:not(.run) :is(#reward-pop,#notice,#magnet-edge){display:none}
  padding:clamp(8px,2.7cqw,14px);
 }
 #info .main-menu-heading{min-height:28px;padding-right:24px}
-#info .main-menu-heading>.menu-kicker{margin:0;padding:0;border:0;text-align:right}
+#info .menu-run-summary{display:grid;justify-items:end;gap:3px;text-align:right}
+#info .menu-run-summary>.menu-kicker{margin:0;padding:0;border:0}
+.menu-total-coins{
+ display:flex;
+ align-items:baseline;
+ justify-content:flex-end;
+ flex-wrap:wrap;
+ gap:2px 6px;
+ color:var(--muted);
+ font:700 clamp(8px,2.55cqw,11px)/1 var(--mono);
+}
+.menu-total-coins b{color:var(--lime);font-size:clamp(11px,3.8cqw,16px);font-variant-numeric:tabular-nums}
 #info .main-menu-heading .menu-title{font-size:clamp(20px,5.6cqw,29px)}
 #info .main-menu-card>.hero-selector{padding-block:3px}
 #info strong,.menu-title{
@@ -4468,7 +4479,7 @@ const wordmark=`<svg class="wordmark" viewBox="0 0 584 58" aria-hidden="true">
 const nightMap=1,netMap=2
 const mapNames=['Endless City','Night Circuit','NEO'],sceneryLimit=6,mapScenery=mapNames.map(()=>new Map())
 const nightScoreGoal=3000,neoScoreGoal=5000,pinkyStarGoal=8,quackerTimeGoal=600
-const buildVersion='0.2.4',progressKey='code-run-progress-v1'
+const buildVersion='0.2.5',progressKey='code-run-progress-v1'
 const neoChallenges=[
  ['blue','Blue Energy',1],['purple','Purple Energy',1],['magnet','Coin Magnet',1],
  ['x2','×2 Multiplier',1],['x5','×5 Multiplier',1],['runner','Complete RUNNER',1],
@@ -4479,6 +4490,7 @@ const runRating=points=>runRatings.findLastIndex(([minimum])=>points>=minimum)
 let savedProgress
 try{savedProgress=JSON.parse(globalThis.localStorage?.getItem(progressKey)??'null')}catch{}
 const progress={
+ totalCoins:Number.isSafeInteger(savedProgress?.totalCoins)&&savedProgress.totalCoins>=0?savedProgress.totalCoins:0,
  bestScore:Math.max(0,Number(savedProgress?.bestScore)||0),
  bestStars:Math.max(0,Number(savedProgress?.bestStars)||0),
  bestTime:Math.max(0,Number(savedProgress?.bestTime)||0),
@@ -4487,7 +4499,9 @@ const progress={
 }
 const unlockedThisRun=[],challengeToasts=[]
 let resultTime=0,resultBeat=-1,resultSaved=false,runResult=null
+let coinSaveTimer=null
 function saveProgress(){
+ if(coinSaveTimer!==null){clearTimeout(coinSaveTimer);coinSaveTimer=null}
  try{globalThis.localStorage?.setItem(progressKey,JSON.stringify(progress))}catch{}
 }
 function mapUnlocked(index){
@@ -5291,7 +5305,7 @@ function panel(m){
  }
  if(m==='start'){
   galleryFit=null
-  info.innerHTML='<div class="brand-lockup"><h1 class="brand" aria-label="CODE RUN">'+wordmark+'</h1></div><section class="menu-card main-menu-card"><div class="menu-status main-menu-heading">'+title('City Run')+'<small class="menu-kicker">'+mapNames[mapIndex].toUpperCase()+'</small></div>'+
+  info.innerHTML='<div class="brand-lockup"><h1 class="brand" aria-label="CODE RUN">'+wordmark+'</h1></div><section class="menu-card main-menu-card"><div class="menu-status main-menu-heading">'+title('City Run')+'<div class="menu-run-summary"><small class="menu-kicker">'+mapNames[mapIndex].toUpperCase()+'</small><span class="menu-total-coins">TOTAL COINS <b id="total-coins">'+progress.totalCoins.toLocaleString('en-US')+'</b></span></div></div>'+
    '<div class="hero-selector" role="group" aria-label="Choose runner"><button type="button" data-cmd="hero-prev" aria-label="Previous runner">‹</button><div id="hero-selection"><small class="menu-kicker">RUNNER</small><span class="selection-name"><span id="hero-name" aria-live="polite"></span>'+lock('hero-lock')+'</span></div><button type="button" data-cmd="hero-next" aria-label="Next runner">›</button></div>'+
    btn('play','Start run',true,'play')+btn('levels','Select level')+(started?restart:'')+
    '<small class="menu-controls">SWIPE OR ARROW KEYS <span class="button-icon icon-arrow left" aria-hidden="true"></span> <span class="button-icon icon-arrow" aria-hidden="true"></span> <span class="button-icon icon-arrow up" aria-hidden="true"></span> <span class="button-icon icon-arrow down" aria-hidden="true"></span></small>'+bottom+'</section>'
@@ -5538,6 +5552,8 @@ function celebrate(text,kind,priority,duration,mark='',timer){
 function awardCoin(o,dz){
  const awarded=o.value*(multiplierTime>0?multiplier:1)
  rawCoins+=o.value;coins+=awarded;score+=awarded;collectCoin(o,dz)
+ progress.totalCoins+=awarded
+ if(coinSaveTimer===null)coinSaveTimer=setTimeout(saveProgress,1000)
  gameAudio.play(o.value===10?'11_coin_10':'10_coin_1',{volume:.52,minimumInterval:.055})
  if(coins>=nextCoinMilestone){
   celebrate(nextCoinMilestone.toLocaleString('en-US')+' COINS','milestone',3,2.1)
@@ -6127,8 +6143,10 @@ onkeydown=e=>{
 }
 document.onvisibilitychange=()=>{
  gameAudio.setSuspended(document.hidden)
+ if(document.hidden&&coinSaveTimer!==null)saveProgress()
  if(document.hidden&&mode==='run')panel('pause')
 }
+globalThis.addEventListener?.('pagehide',()=>{if(coinSaveTimer!==null)saveProgress()})
 let last=0
 function frame(now){
  const measured=perfHud&&['start','intro','run','fail'].includes(mode)&&!document.hidden
