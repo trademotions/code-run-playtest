@@ -3525,8 +3525,8 @@ function makePowerParticles(T,scene){
   for(let mode=0;mode<3;mode++){
    if(!active[mode])continue
    const nitro=mode===0&&boostType==='nitro'
-   const color=mode===0?(nitro?ember:boostType===6?violet:shortBoost):mode===1?blue:multiplier===5?pink:lime
-   const density=nitro?24:(mode===0&&boostType===6)||(mode===2&&multiplier===5)?16:12
+   const color=mode===0?(nitro?ember:boostType===6?violet:shortBoost):mode===1?blue:multiplier>=5?pink:lime
+   const density=nitro?24:(mode===0&&boostType===6)||(mode===2&&multiplier>=5)?16:12
    for(let i=0;i<density;i++){
     const phase=(age*(mode===0?2.45:1.75)+i*.618034)%1
     const angle=i*2.399963+age*(mode===1?7:4)
@@ -4828,7 +4828,7 @@ const wordmark=`<svg class="wordmark" viewBox="0 0 584 58" aria-hidden="true">
 const nightMap=1,netMap=2
 const mapNames=['Endless City','Night Circuit','NEO'],sceneryLimit=6,mapScenery=mapNames.map(()=>new Map())
 const nightScoreGoal=3000,neoScoreGoal=5000,pinkyStarGoal=8,quackerTimeGoal=600
-const buildVersion='0.3.5',progressKey='code-run-progress-v1'
+const buildVersion='0.3.6',progressKey='code-run-progress-v1'
 const analytics=createCodeRunAnalytics(buildVersion)
 const leaderboardMaps=['endless-city','night-circuit','neo']
 const leaderboardProject=document.querySelector('meta[name="code-run-supabase"]')?.content?.trim()
@@ -4959,7 +4959,8 @@ const letterMaterial=[new T.MeshLambertMaterial({color:0xd9ff2b,emissive:0x5c720
 const jumpV=8.55,gravity=21
 const pace=pos=>8+6*clamp01(pos/(L*10))
 const airtimePace=pos=>Math.min(12,pace(pos))
-let boost=0,boostType=0,nitro=0,showGo=true
+const energyPercent=25
+let boost=0,boostType=0,boostStacks=0,boostSpan=0,nitro=0,showGo=true
 const clamp01=a=>Math.max(0,Math.min(1,a))
 function vehicleMaterial(texture){
  const map=typeof Image==='undefined'?null:new T.TextureLoader().load(texture,()=>draw())
@@ -5658,7 +5659,7 @@ const shadow=box(scene,0,.02,0,.74,.01,1.55,0x233a59,round)
 shadow.rotation.y=-.63
 shadow.material=new T.MeshBasicMaterial({color:0x233a59,transparent:true,opacity:.57,depthWrite:false})
 let mode,d,x,y,v,lane,speed,score,count,slow,msg,camY,age,puddleX=0,puddleZ=0
-let coins,rawCoins,starCoinMark,lastStarSpawn,nextCoinMilestone,magnet,multiplier,multiplierTime,rewardTime,rewardDuration,rewardPriority
+let coins,rawCoins,starCoinMark,lastStarSpawn,nextCoinMilestone,magnet,multiplier,multiplierTime,multiplierSpan,rewardTime,rewardDuration,rewardPriority
 let rewardTimer,rewardTimerText
 function obstacleApproach(type,dz){
  // Keep moving props crossing the same track row that the route reserves for them.
@@ -6082,10 +6083,11 @@ function reset(startMode='start',opening){
  runResult=null;resultSaved=false;runTime=runStars=0
  if(slide>0)gameAudio.stop('08_slide')
  showGo=startMode!=='run'
- boost=boostType=nitro=showcaseTime=safeTime=0
+ clearEnergyBoost()
+ nitro=showcaseTime=safeTime=0
  droneRide=0;droneRelease=-Infinity;dayDrone.root.visible=false;dayDroneTrail.clear()
  lives=1
- coins=rawCoins=starCoinMark=magnet=multiplierTime=rewardTime=rewardPriority=0
+ coins=rawCoins=starCoinMark=magnet=multiplierTime=multiplierSpan=rewardTime=rewardPriority=0
  multiplier=1;lastStarSpawn=-Infinity;nextCoinMilestone=1000
  boostTrails.clear()
  powerParticles.clear()
@@ -6209,7 +6211,7 @@ function catchDayDrone(){
  const track=current(d),drone=track.plan.drone
  if(!drone||drone.used||Math.abs(d-track.n*L-drone.at)>.92||Math.abs(x-drone.lane*2)>.72)return
  droneCatchPosition.set(drone.lane*2,H+dayDroneGripOffset+.62+Math.sin(age*3)*.10,d-track.n*L-drone.at)
- drone.used=true;droneRide=dayDroneDuration;speed=routeMaxSpeed*scoreSpeedFactor(score)
+ drone.used=true;droneRide=dayDroneDuration;speed=routeMaxSpeed*scoreSpeedFactor(score)*energySpeedFactor()
  progressChallenge('drone')
  analytics.event('powerup_collected',{name:'drone'})
  buffer=slide=pressure=0
@@ -6246,6 +6248,8 @@ function guideDayDrone(dt,px){
 // Keep the distance profile for jump arcs. Only the time spent in flight changes.
 const cruise=(pos,points)=>Math.min(16,pace(pos)+.25*Math.floor(points/100))
 const scoreSpeedFactor=points=>1+Math.floor(points/5000)*.10
+const energySpeedFactor=()=>1+boostStacks*energyPercent/100
+function clearEnergyBoost(){boost=boostType=boostStacks=boostSpan=0}
 function tick(dt){
  runTime+=dt
  const pacePoints=score-coins+rawCoins,oldTier=Math.floor(pacePoints/100)
@@ -6255,13 +6259,15 @@ function tick(dt){
  magnet=Math.max(0,magnet-dt);multiplierTime=Math.max(0,multiplierTime-dt)
  if(magnetBefore>0&&magnet===0){syncSoundLoops();gameAudio.play('22_magnet_off')}
  rewardTime=Math.max(0,rewardTime-dt)
- if(multiplierTime===0)multiplier=1
+ if(multiplierTime===0){multiplier=1;multiplierSpan=0}
  boost=Math.max(0,boost-dt);safeTime=Math.max(0,safeTime-dt)
+ if(boost<=1e-8&&boostStacks>0)clearEnergyBoost()
  if(nitro>0){
   nitro=Math.max(0,nitro-dt)
   if(nitro<=1e-8){nitro=0;finishNitro()}
  }
- const target=(nitro>0||droneRide>0?routeMaxSpeed:cruise(d,pacePoints)*(boost>0?1.25:1))*scoreSpeedFactor(score)
+ const baseSpeed=nitro>0||droneRide>0?routeMaxSpeed:cruise(d,pacePoints)
+ const target=baseSpeed*scoreSpeedFactor(score)*energySpeedFactor()
  const acceleration=nitro>0?22:boost>0?11:3
  speed+=Math.max(-7*dt,Math.min(target-speed,dt*acceleration))
  const tempo=Math.max(1,speed/12)
@@ -6362,13 +6368,13 @@ function tick(dt){
  if(o.type>=4&&o.type<=8||o.type===11){fail(o.type===7?'hole':o.type===8?'gate':'impact',o,t);return}
  if(pressure>0){fail('caught',o,t);return}
  recordCollision('impact',o,t,false)
- boost=0;pressure=1;shake=.16;speed=4.2;slow=.5;o.time=age;o.impactZ=o.a.position.z
+ clearEnergyBoost();pressure=1;shake=.16;speed=4.2;slow=.5;o.time=age;o.impactZ=o.a.position.z
  gameAudio.play('26_light_collision_chase');note('CHASE · NEXT HIT = CAUGHT')
  }else{
  const touched=inReach&&Math.abs(y-o.y)<=(o.arc?.72:1.1)&&(!o.arc||v!==0&&y>ground(d,x)+.04||riding)
  // While the drone makes a short dodge, pickups on its chosen tier remain reachable.
- const rideCoin=riding&&inReach&&o.value>0&&!o.arc&&Math.abs(ground(t.n*L+o.d,o.l*2)-o.y)<.8
- if(!attracted&&!touched&&!rideCoin)continue
+ const ridePickup=riding&&inReach&&(o.value>0||o.energy||o.reward)&&!o.arc&&Math.abs(ground(t.n*L+o.d,o.l*2)-o.y)<.8
+ if(!attracted&&!touched&&!ridePickup)continue
  if(o.life){
   if(canPickStar()){
    lives++;runStars++;starCoinMark=rawCoins;gameAudio.play('14_star');celebrate('★ EXTRA STAR','star',2,1.65)
@@ -6384,19 +6390,23 @@ function tick(dt){
    magnet=magnetDuration;gameAudio.play('20_magnet_on');syncSoundLoops()
    celebrate('COIN PULL','magnet',3,1.45,'MAGNET',()=>magnet)
   }
-  else if(o.reward>=multiplier){
-   multiplier=o.reward;multiplierTime=multiplierDuration[multiplier]
-   gameAudio.play(multiplier===5?'19_multiplier_x5':'18_multiplier_x2')
-   celebrate('COIN RUSH',multiplier===5?'rare':'multiply',3,1.45,'×'+multiplier,()=>multiplierTime)
+  else{
+   multiplier=multiplierTime>0?multiplier+o.reward:o.reward
+   multiplierSpan=multiplierTime=Math.max(multiplierTime,multiplierDuration[o.reward])
+   gameAudio.play(o.reward===5?'19_multiplier_x5':'18_multiplier_x2')
+   celebrate('COIN RUSH',multiplier>=5?'rare':'multiply',3,1.45,'×'+multiplier,()=>multiplierTime)
   }
   o.hit=true;o.a.visible=false;continue
  }
  if(o.energy){
   analytics.event('powerup_collected',{name:o.energy===6?'purple':'blue'})
   progressChallenge(o.energy===6?'purple':'blue')
-  boost=boostType=o.energy;o.hit=true;o.a.visible=false
-  gameAudio.play(boostType===6?'17_energy_purple':'16_energy_blue')
-  celebrate('ENERGY BOOST',boostType===6?'energy rare':'energy',3,1.45,'+25%',()=>boost)
+  boostStacks++
+  boostType=Math.max(boostType,o.energy)
+  boostSpan=boost=Math.max(boost,o.energy,droneRide)
+  o.hit=true;o.a.visible=false
+  gameAudio.play(o.energy===6?'17_energy_purple':'16_energy_blue')
+  celebrate('ENERGY BOOST',boostType===6?'energy rare':'energy',3,1.45,'+'+boostStacks*energyPercent+'%',()=>boost)
   continue
  }
  pulse=.11
@@ -6447,8 +6457,8 @@ function draw(){
  $('speed-value').textContent=Math.round(speed*3.6)+' '+tr('km/h')
  $('boost-time').hidden=$('boost-meter').hidden=boost<=0
  if(boost>0){
-  $('boost-time').textContent='ϟ '+secondsLeft(boost)
-  $('boost-fill').style.transform='scaleX('+clamp01(boost/boostType)+')'
+  $('boost-time').textContent='+'+boostStacks*energyPercent+'% · '+secondsLeft(boost)
+  $('boost-fill').style.transform='scaleX('+clamp01(boost/boostSpan)+')'
  }
  $('speed').className=boost>0?'boost '+(boostType===6?'long':'short'):'' 
 
@@ -6568,10 +6578,10 @@ function draw(){
   $('magnet-fill').style.transform='scaleX('+clamp01(magnet/magnetDuration)+')'
  }
  if(multiplierTime>0){
-  multiplierHud.className='power-readout'+(multiplier===5?' rare':'')
+  multiplierHud.className='power-readout'+(multiplier>=5?' rare':'')
   $('multiplier-value').textContent='×'+multiplier
   $('multiplier-time').textContent=secondsLeft(multiplierTime)
-  $('multiplier-fill').style.transform='scaleX('+clamp01(multiplierTime/multiplierDuration[multiplier])+')'
+  $('multiplier-fill').style.transform='scaleX('+clamp01(multiplierTime/multiplierSpan)+')'
  }
  rewardBanner.hidden=rewardTime<=0
  if(rewardTime>0){
