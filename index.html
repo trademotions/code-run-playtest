@@ -9,6 +9,9 @@
 <title>CODE RUN</title>
 <script>
 const russianText={
+ 'enter playtest code':'Введите код теста',
+ 'unlock game':'Открыть игру',
+ 'incorrect code':'Неверный код',
  'loading city':'Загрузка города',
  'could not load city':'Не удалось загрузить город',
  'language':'Язык',
@@ -269,6 +272,29 @@ body{
  font:700 clamp(10px,2.9vw,13px)/1.2 var(--mono);
  letter-spacing:.14em;
 }
+.startup-access{
+ display:grid;
+ gap:10px;
+}
+.startup-access input,.startup-access button{
+ min-width:0;
+ min-height:44px;
+ border:1px solid var(--line);
+ border-radius:0;
+ padding:8px 12px;
+ font:700 16px var(--mono);
+}
+.startup-access input{background:var(--ink);color:var(--white)}
+.startup-access button{
+ background:var(--lime);
+ border-color:var(--lime);
+ color:var(--ink);
+ cursor:pointer;
+ font-family:var(--menu);
+ letter-spacing:.08em;
+}
+.startup-access :focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.startup-access p{margin:0;color:var(--alert)}
 .startup-rail{
  margin-top:9px;
  position:relative;
@@ -1412,11 +1438,17 @@ main::after{
 </style>
 </head>
 <body>
-<div id="startup" role="status" aria-live="polite">
+<div id="startup">
  <div class="startup-shell">
   <span class="startup-mark">CODE <b>RUN</b></span>
-  <p id="startup-caption" class="startup-caption" data-i18n="LOADING CITY">LOADING CITY</p>
-  <div class="startup-rail" aria-hidden="true"><i></i></div>
+  <form id="playtest-access" class="startup-access">
+   <label for="playtest-code" class="startup-caption" data-i18n="ENTER PLAYTEST CODE">ENTER PLAYTEST CODE</label>
+   <input id="playtest-code" type="text" required maxlength="32" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="playtest-error">
+   <button type="submit" data-i18n="UNLOCK GAME">UNLOCK GAME</button>
+   <p id="playtest-error" role="alert" data-i18n="INCORRECT CODE" hidden>INCORRECT CODE</p>
+  </form>
+  <p hidden id="startup-caption" class="startup-caption" data-i18n="LOADING CITY">LOADING CITY</p>
+  <div hidden class="startup-rail" aria-hidden="true"><i></i></div>
  </div>
 </div>
 <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;pointer-events:none">
@@ -1479,6 +1511,7 @@ main::after{
 <script>
 if(typeof applyGameLanguage==='function')applyGameLanguage()
 function blockStartupKeys(event){
+ if(event.target.closest?.('#playtest-access'))return
  if(event.key==='Enter'||event.key===' '||event.key==='Escape'||event.key.startsWith('Arrow')){
   event.preventDefault()
   event.stopImmediatePropagation()
@@ -1510,7 +1543,7 @@ if(['tgWebAppVersion','tgWebAppData','tgWebAppPlatform'].some(key=>launchParams.
    if(!telegramApp.isFullscreen)telegramApp.requestFullscreen()
   }else telegramApp.expand()
   if(typeof refreshLeaderboardSession==='function')refreshLeaderboardSession()
-  if(!document.getElementById('game').inert)telegramApp.ready()
+  if(document.getElementById('playtest-access')||!document.getElementById('game').inert)telegramApp.ready()
  }
  document.head.append(sdk)
 }
@@ -6678,17 +6711,37 @@ function frame(now){
 }
 reset();draw();prepareScenery();requestAnimationFrame(()=>{draw();analytics.ready();frame(0)})
 
-</script>
-<script>
-requestAnimationFrame(()=>requestAnimationFrame(()=>{
- const source=document.getElementById('game-bundle')
- const script=document.createElement('script')
- script.text=source.textContent
- source.remove()
- document.body.append(script)
-}))
-</script>
+</script><script>
 
+function startGameBundle(){
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  const source=document.getElementById('game-bundle')
+  const script=document.createElement('script')
+  script.text=source.textContent
+  source.remove()
+  document.body.append(script)
+ }))
+}
+
+const playtestForm=document.getElementById('playtest-access')
+playtestForm.addEventListener('submit',event=>{
+ event.preventDefault()
+ if(playtestForm.hidden)return
+ const input=document.getElementById('playtest-code')
+ const error=document.getElementById('playtest-error')
+ if(input.value.trim().toUpperCase()!=='CP2077'){
+  input.setAttribute('aria-invalid','true')
+  error.hidden=false
+  input.focus()
+  return
+ }
+ playtestForm.hidden=true
+ document.getElementById('startup-caption').hidden=false
+ document.querySelector('#startup .startup-rail').hidden=false
+ startGameBundle()
+})
+
+</script>
 </body>
 </html>
 
