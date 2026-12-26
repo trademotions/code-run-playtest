@@ -32,11 +32,11 @@ const russianText={
  'choose level':'Выбрать карту',
  'previous level':'Предыдущая карта',
  'next level':'Следующая карта',
- 'start run':'Начать забег',
- 'select level':'Выбрать карту',
+ 'start run':'Старт',
+ 'select level':'Карты',
  'restart':'Заново',
  'main menu':'Главное меню',
- 'leaderboards':'Таблица лидеров',
+ 'leaderboards':'Лидеры',
  'global top 10':'Общий топ-10',
  'swipe or arrow keys':'Свайпы или стрелки',
  'back':'Назад',
@@ -56,9 +56,9 @@ const russianText={
  'off':'Выкл',
  'endless city':'Бесконечный город',
  'night circuit':'Ночной маршрут',
- 'day · clear · manholes':'День · Ясно · Люки',
- 'night · rain · puddles':'Ночь · Дождь · Лужи',
- 'cyberspace · grid · manholes':'Киберпространство · Сетка · Люки',
+ 'day · clear':'День · Ясно',
+ 'night · rain':'Ночь · Дождь',
+ 'cyberspace':'Киберпространство',
  'score 3,000 in one run':'Набери 3 000 очков за забег',
  'score 5,000 and complete the neo checklist':'Набери 5 000 очков и выполни задания NEO',
  'select an unlocked runner':'Выбери доступного бегуна',
@@ -71,11 +71,11 @@ const russianText={
  'quacker · time':'Quacker · время',
  'blue energy':'Синий энергетик',
  'purple energy':'Фиолетовый энергетик',
- 'coin magnet':'Магнит для монет',
- '×2 multiplier':'Множитель ×2',
- '×5 multiplier':'Множитель ×5',
+ 'coin magnet':'Магнит',
+ '×2 multiplier':'Бонус ×2',
+ '×5 multiplier':'Бонус ×5',
  'complete runner':'Собрать RUNNER',
- 'ride a drone':'Прокатиться на дроне',
+ 'ride a drone':'Полёт на дроне',
  'collect stars':'Собрать звёзды',
  'perform slides':'Сделать подкаты',
  'runner unlocked':'Бегун открыт',
@@ -87,14 +87,14 @@ const russianText={
  'coins':'Монеты',
  'distance':'Дистанция',
  'time':'Время',
- 'run rating':'Ранг забега',
+ 'run rating':'Ранг',
  'rank':'ранг',
  'points':'очков',
  '{count} points':'{count} очков',
  'last 5 runs':'Последние 5 забегов',
  'player name':'Имя игрока',
  'your name':'Твоё имя',
- 'save score':'Сохранить результат',
+ 'save score':'Сохранить',
  'reopen code run from telegram to save your score.':'Открой CODE RUN заново в Telegram, чтобы сохранить результат.',
  'this run could not be accepted.':'Не удалось принять результат забега.',
  'please wait a moment before trying again.':'Подожди немного и попробуй снова.',
@@ -128,7 +128,6 @@ const russianText={
  'perfect arc · +25':'Идеальная дуга · +25',
  'runner +100 · nitro ready':'RUNNER +100 · Нитро готово',
  'speed up ↑':'Скорость выше ↑',
- 'go!':'Старт!',
  'food district':'Гастроквартал',
  'workshops':'Мастерские',
  'market':'Рынок',
@@ -194,6 +193,13 @@ applyGameLanguage()
  font-weight:700;
  font-display:swap;
 }
+@font-face{
+ font-family:"Oswald Cyrillic";
+ src:url("data:font/woff2;base64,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") format("woff2");
+ font-weight:700 800;
+ font-display:swap;
+ unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;
+}
 :root{
  --ink:#111018;
  --white:#f2f1e9;
@@ -208,7 +214,8 @@ applyGameLanguage()
  --menu:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;
 }
 :root[lang="ru"]{
- --menu:"Roboto Condensed","Arial Narrow",Arial,sans-serif;
+ --menu:"Oswald Cyrillic","Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;
+ --display:Oxanium,"Oswald Cyrillic","Helvetica Neue",Arial,sans-serif;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -4637,9 +4644,9 @@ const displayHeight=720,rasterHeight=displayHeight
 const pixelBuffer=new T.WebGLRenderTarget(1,1,{minFilter:T.NearestFilter,magFilter:T.NearestFilter})
 const pixelScene=new T.Scene(),pixelCamera=new T.Camera()
 const pixelPass=new T.ShaderMaterial({
- uniforms:{frame:{value:pixelBuffer.texture},sourceGrid:{value:new T.Vector2()}},depthTest:false,depthWrite:false,
+ uniforms:{frame:{value:pixelBuffer.texture},sourceGrid:{value:new T.Vector2()},speedBlur:{value:0}},depthTest:false,depthWrite:false,
  vertexShader:'varying vec2 vUV; void main(){vUV=uv; gl_Position=vec4(position.xy,0.0,1.0);}',
- fragmentShader:`uniform sampler2D frame; uniform vec2 sourceGrid; varying vec2 vUV;
+ fragmentShader:`uniform sampler2D frame; uniform vec2 sourceGrid; uniform float speedBlur; varying vec2 vUV;
  float bayer(vec2 p){
   if(p.y<1.0)return p.x<1.0?0.0:p.x<2.0?8.0:p.x<3.0?2.0:10.0;
   if(p.y<2.0)return p.x<1.0?12.0:p.x<2.0?4.0:p.x<3.0?14.0:6.0;
@@ -4647,7 +4654,18 @@ const pixelPass=new T.ShaderMaterial({
   return p.x<1.0?15.0:p.x<2.0?7.0:p.x<3.0?13.0:5.0;
  }
  void main(){
-  vec3 srgb=linearToOutputTexel(texture2D(frame,vUV)).rgb;
+  vec3 sceneColor=texture2D(frame,vUV).rgb;
+  if(speedBlur>0.001){
+   vec2 edgeDistance=abs(vUV*2.0-1.0);
+   float edge=smoothstep(0.50,0.98,max(edgeDistance.x,edgeDistance.y));
+   if(edge>0.02){
+    vec2 streak=(vUV-vec2(0.5,0.55))*speedBlur*edge;
+    vec3 trail=texture2D(frame,vUV-streak*0.42).rgb*0.62+
+     texture2D(frame,vUV-streak).rgb*0.38;
+    sceneColor=mix(sceneColor,trail,0.54*edge);
+   }
+  }
+  vec3 srgb=linearToOutputTexel(vec4(sceneColor,1.0)).rgb;
   float cutoff=(bayer(mod(floor(vUV*sourceGrid),4.0))+.5)/16.0;
   gl_FragColor=vec4(floor(clamp(srgb,0.0,1.0)*31.0+cutoff)/31.0,1.0);
  }`
@@ -4703,7 +4721,8 @@ function beginGpuSample(){
  gl.beginQuery(extension.TIME_ELAPSED_EXT,timer.query)
  return true
 }
-function renderGame(world,view){
+function renderGame(world,view,speedBlur=0){
+ pixelPass.uniforms.speedBlur.value=speedBlur
  if(perfHud)renderer.info.reset()
  const measured=beginGpuSample()
  try{
@@ -4809,7 +4828,7 @@ const wordmark=`<svg class="wordmark" viewBox="0 0 584 58" aria-hidden="true">
 const nightMap=1,netMap=2
 const mapNames=['Endless City','Night Circuit','NEO'],sceneryLimit=6,mapScenery=mapNames.map(()=>new Map())
 const nightScoreGoal=3000,neoScoreGoal=5000,pinkyStarGoal=8,quackerTimeGoal=600
-const buildVersion='0.3.1',progressKey='code-run-progress-v1'
+const buildVersion='0.3.5',progressKey='code-run-progress-v1'
 const analytics=createCodeRunAnalytics(buildVersion)
 const leaderboardMaps=['endless-city','night-circuit','neo']
 const leaderboardProject=document.querySelector('meta[name="code-run-supabase"]')?.content?.trim()
@@ -4895,7 +4914,7 @@ function challengeChecklist(){
 function formatRunClock(seconds){return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')}
 const featuredScenery=mapNames.map(()=>new Map()),streetFeatures=[1,0,0,0,1,1,2,4],streetHistory=[]
 const bridgeInterval=9
-const mapDetails=['Day · Clear · Manholes','Night · Rain · Puddles','Cyberspace · Grid · Manholes']
+const mapDetails=['Day · Clear','Night · Rain','Cyberspace']
 let mapIndex=0,night=false,net=false,sceneryCache=mapScenery[0],rain,runOpening=0,lastPlayedOpening=0
 function sceneryFor(n,index=mapIndex,featured=false){
  const variant=featured?n:n%sceneryLimit,cache=(featured?featuredScenery:mapScenery)[index]
@@ -5432,6 +5451,13 @@ function drawRunResults(){
  renderGame(world,resultCamera)
 }
 const reducedMotion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches??false
+let gameplaySpeedBlur=0
+function updateSpeedBlur(dt){
+ const boosted=boost>0||nitro>0||droneRide>0
+ const target=reducedMotion?0:.16*smooth(clamp01((speed-9)/15))+(boosted?.04:0)
+ gameplaySpeedBlur+=(target-gameplaySpeedBlur)*(1-Math.exp(-dt*7))
+ return gameplaySpeedBlur
+}
 const resultStart=.16,resultCountTime=.47,resultMetricStep=.71,resultUnlockStep=.65,resultRankFill=.55
 const formatGameNumber=value=>value.toLocaleString(gameLanguage==='ru'?'ru-RU':'en-US')
 const formatGameSeconds=value=>value.toFixed(1).replace('.',gameLanguage==='ru'?',':'.')+' '+tr('s')
@@ -6049,6 +6075,7 @@ function animateCoins(){
  }
 }
 function reset(startMode='start',opening){
+ gameplaySpeedBlur=0
  if(analytics.enabled)analytics.endRun(runAnalyticsSnapshot(),true)
  if(runTime>0)saveProgress()
  unlockedThisRun.length=challengeToasts.length=0
@@ -6430,7 +6457,7 @@ function draw(){
  const label=$('countdown')
  const go=showGo&&mode==='run'&&age<introLength+.58
  label.hidden=(mode!=='intro'&&!go)
- label.textContent=go?tr('GO!'):secondsLeft(countdown).slice(0,-2)
+ label.textContent=go?'GO!':secondsLeft(countdown).slice(0,-2)
  const beat=go?age-introLength:Math.ceil(countdown)-countdown
  label.style.transform='scale('+(1+.4*Math.exp(-beat*10))+')'
  label.style.opacity=go?clamp01((introLength+.58-age)*4):1
@@ -6574,7 +6601,7 @@ function draw(){
   $('nitro-fill').style.transform='scaleX('+clamp01(nitro/nitroDuration)+')'
  }
  $('notice').hidden=msg<=0||rewardTime>0
- renderGame(scene,camera)
+ renderGame(scene,camera,updateSpeedBlur(dt))
 }
 let start
 main.onpointerdown=e=>{
@@ -6779,6 +6806,101 @@ Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
 http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+--><!--
+Copyright 2016 The Oswald Project Authors (https://github.com/googlefonts/OswaldFont)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
 
 
 -----------------------------------------------------------
