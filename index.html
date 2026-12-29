@@ -25,7 +25,7 @@ const russianText={
  'orders completed':'Заказов выполнено',
  'order':'Заказ',
  '◉ incoming call':'◉ Входящий вызов',
- '↗ accept':'↗ Принять',
+ 'accept':'Принять',
  'standard':'Обычный',
  'express':'Экспресс',
  'fragile':'Хрупкий',
@@ -1750,6 +1750,7 @@ main:not(.day-ui) #score svg{display:block;height:16px;max-width:21cqw;width:aut
 </style>
 <div id="deliveryChip" role="group" data-i18n-aria="Orders completed" aria-label="Orders completed"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 5.5 10 1.5 18 5.5V14.5L10 19 2 14.5ZM2 5.5 10 10 18 5.5M10 10V19M6 3.5 14 8V11"/></svg><span id="deliveryTotal"></span></div>
 <style>
+main{font-variant-emoji:text}
 #orderBox{position:absolute;z-index:6;top:calc(var(--top) + 127px);right:var(--edge);display:flex;align-items:center;gap:6px;max-width:49%;pointer-events:none;color:#f2f1e9;font:800 11px/1.25 Oxanium,Arial,sans-serif}
 main:not(.day-ui.run) #orderBox,#orderBox[hidden],#orderBox [hidden]{display:none!important}
 #orderCall,#orderTask{clip-path:polygon(0 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%);background:#000000;border:1px solid #ff63ab;padding:8px;position:relative;text-align:left}
@@ -1757,6 +1758,7 @@ main:not(.day-ui.run) #orderBox,#orderBox[hidden],#orderBox [hidden]{display:non
 #orderCall b,#orderTitle{color:#68dcff;font-size:13px;letter-spacing:.3px}
 #orderCall span{font-size:10px;animation:callPulse .6s infinite alternate}
 #orderCall strong{color:#f2f1e9;font-size:12px}
+#orderCall strong::before{content:"";display:inline-block;width:.78em;height:.78em;margin-right:.35em;background:currentColor;clip-path:polygon(25% 0,100% 0,100% 75%,78% 75%,78% 38%,16% 100%,0 84%,62% 22%,25% 22%)}
 #orderCall i{display:block;position:absolute;bottom:0;left:0;width:100%;height:3px;background:#ff63ab;transform-origin:left}
 #orderTask{display:flex;align-items:center;gap:6px;padding:5px;border-color:#68dcff;max-width:100%}
 #orderTask canvas{position:static;display:block;width:clamp(46px,14cqw,65px);height:auto;image-rendering:pixelated;background:#000000;border:1px solid #ff63ab}
@@ -1775,7 +1777,7 @@ main:not(.day-ui.run) #orderBox,#orderBox[hidden],#orderBox [hidden]{display:non
 @keyframes callPulse{from{opacity:.6}to{opacity:1}}
 </style>
 <div id="orderBox" hidden>
-<button id="orderCall" type="button" hidden><span data-i18n="◉ INCOMING CALL">◉ INCOMING CALL</span><b id="orderClient"></b><strong data-i18n="↗ ACCEPT">↗ ACCEPT</strong><i id="orderRing"></i></button>
+<button id="orderCall" type="button" hidden><span data-i18n="◉ INCOMING CALL">◉ INCOMING CALL</span><b id="orderClient"></b><strong data-i18n="ACCEPT">ACCEPT</strong><i id="orderRing"></i></button>
 <div id="orderTask" hidden><canvas id="orderHead" width="88" height="96"></canvas><div><span id="orderHint"></span><b id="orderTitle"></b><span id="orderLine"></span><span id="orderFloor"></span><span id="orderDirection"></span></div></div>
 </div>
 <div id="magnet-edge" aria-hidden="true" hidden></div>
@@ -5596,7 +5598,7 @@ function subwayRoute(p,box,sign,entry=1,exit=1){
    B(s*4.98,-2.48,84,.08,4.55,120,porcelain)
    B(s*3.08,base+.01,84,.15,.02,120,yellow,true)
   }
-  const way=exit<0?'↖':exit>0?'↗':'↑'
+  const way=exit<0?'↖\uFE0E':exit>0?'↗\uFE0E':'↑'
   const zones=['M   CENTRAL','KIOSK   24H','A3   TICKETS','B1   LOCKERS','B2   EXIT  '+way]
   const ads=['地下鉄','夜市','COLD BREW','電力','NOVA','KAI  FM','RAMEN','ZERO G','SYNC','B2']
   const accents=[mint,yellow,0xb9a0ff,0x71cbff,mint]
@@ -6521,7 +6523,7 @@ function streetCanopy(root,kind,label){
   const side=j%2?1:-1
   const x=side*2.16
   for(const s of [-1,1])slab(x+s*.78,4.11,u,.055,.7,.07,band)
-  const names=['市場  ↗','24H  /  麺','←   B2','電力  ⚡','07  街区','南口  →','出口  ↑']
+  const names=['市場  ↗\uFE0E','24H  /  麺','←   B2','電力  ⚡','07  街区','南口  →','出口  ↑']
   plate(x,u,3.66,2.12,.64,names[j],j%2?'#ffac24':'#082533',j%2?'#172136':'#71fff1')
   plate(-side*3.42,u-.3,2.68,.46,.74,'0'+(j+1),'#222b43','#f2f7ff')
   if(j%2){
@@ -7165,14 +7167,13 @@ function createOrderWorld(){
  }
  const release=new T.Vector3(),releaseRotation=new T.Quaternion(),flat=new T.Quaternion()
  let previous='',lastAge=-1,exchanged=-1,delivered=-1,deliveryZ=0,lastNPC,retiring,exitX,exitY,exitZ,exitD
- function animate(npc,X,Y,Z,time,dt,velocity,playerX){
+ function animate(npc,X,Y,Z,time,dt,velocity){
   const {stand,pose,id}=npc
   stand.visible=Z>=-56&&Z<4.6
   const moving=id==='sell'
   stand.position.set(customerX(X,moving),Y,Z)
-  // The models face -Z at rest. Track the player across lanes, without
-  // spinning through 180 degrees as the runner passes the handoff point.
-  stand.rotation.y=moving?0:Math.PI+Math.atan2(playerX-stand.position.x,Math.max(1,-Z))
+  // The idle rigs face -Z. Follow the actual lens through lane changes and handoffs.
+  stand.rotation.y=moving?0:Math.PI+Math.atan2(camera.position.x-stand.position.x,camera.position.z-Z)
   const eta=(-Z-2)/Math.max(8,velocity)
   const gesture=moving?null:eta>.52&&Z< -10?(Z< -31?'looking':'waving'):'talking'
   const reach={s1:2.21,corp:1.98,torg:2.17}[id]
@@ -7209,12 +7210,15 @@ function createOrderWorld(){
   camera.localToWorld(pointer.position)
   clock.value=age
   arrowGlow.quaternion.copy(camera.quaternion)
-  // The centre-to-tip ray goes through the actual target. Camera position
-  // controls only roll and foreshortening, never the heading.
+  // Encode the route in camera space so a low camera or a jump cannot
+  // turn a forward instruction into a descent on screen.
   const g=state.guide
   if(g)destination.set(g.tx,g.ty,g.tz)
   else destination.set(customerX(targetX,state.moving),targetY+.037,targetZ)
-  aim.subVectors(destination,pointer.position).normalize()
+  const forward=Math.max(1,-destination.z)
+  const tilt=g?.tilt||0
+  aim.set(destination.x-state.playerX,tilt<0?-forward:forward,tilt?0:-forward*.75)
+     .normalize().applyQuaternion(camera.quaternion)
   sight.subVectors(camera.position,pointer.position).normalize()
   across.crossVectors(aim,sight)
   const projected=across.length()
@@ -7236,10 +7240,10 @@ function createOrderWorld(){
    if(z>4.5)retiring=null
    else{
     const running=retiring.id==='sell'
-    animate(retiring,exitX+(running?.66*smooth(clamp01((age-exchanged)/.18)):exitX<0?.68:-.68),exitY,z,age,dt,speed,state.playerX)
+    animate(retiring,exitX+(running?.66*smooth(clamp01((age-exchanged)/.18)):exitX<0?.68:-.68),exitY,z,age,dt,speed)
    }
   }
-  if(targetZ>=-56||state.face)animate(npc,targetX,targetY,targetZ,age,dt,speed,state.playerX)
+  if(targetZ>=-56||state.face)animate(npc,targetX,targetY,targetZ,age,dt,speed)
   if(state.face)showFace(npc,age)
   // Every marker shares the actor's anchor, including the sidewalk offset.
   target.position.copy(npc.stand.position)
@@ -7280,7 +7284,7 @@ function createOrderWorld(){
  return drawOrderWorld
 }
 
-// Day deliveries. All positions are absolute metres, independent of track recycling.
+// Deliveries. All positions are absolute metres, independent of track recycling.
 const orderRun={},orderNames={standard:'STANDARD',express:'EXPRESS',fragile:'FRAGILE'}
 const orderPlaces={street:'STREET',metro:'METRO',roof:'ROOF'}
 const orderClients={s1:'S1 / MARKET',corp:'CORP / 01',torg:'TORG / 01',sell:'SELL RUNNER'}
@@ -7303,7 +7307,7 @@ function orderStreetLane(at){
 }
 function orderOffer(forcedType,forcedPlace){
  const a=orderRun
- if(mapIndex!==0||mode!=='run'||a.phase!=='idle'||pk.level||pk.ride)return false
+ if(mode!=='run'||a.phase!=='idle'||pk.level||pk.ride)return false
  const pickN=Math.ceil((d+56-70)/L)
  const pick=pickN*L+70
  // One additional full street segment per three successful deliveries.
@@ -7332,7 +7336,7 @@ function orderOffer(forcedType,forcedPlace){
 }
 function orderAccept(){
  const a=orderRun
- if(mode!=='run'||mapIndex!==0||a.phase!=='call'||age>=a.expires)return false
+ if(mode!=='run'||a.phase!=='call'||age>=a.expires)return false
  // The caller has not announced an address yet. Rebook a street delivery
  // if a late answer would leave no room to reach a branch.
  const here=routeStart(Math.floor(d/L))*L
@@ -7353,7 +7357,7 @@ function finishOrder(ok,message){
   const bonus=Math.min(5,a.streak)*50
   const points=a.reward+bonus
   score+=points;a.awarded+=points;a.completed++;a.streak++;a.transfer=age
-  if(mapIndex===0&&a.completed>progress.bestOrders){
+  if(a.completed>progress.bestOrders){
    const locked=!heroUnlocked(4)
    progress.bestOrders=a.completed
    saveProgress()
@@ -7373,7 +7377,7 @@ function orderHit(){
  if(a.phase==='delivery'&&a.type==='fragile')finishOrder(false,'CARGO DAMAGED')
 }
 function orderTick(){
- if(mapIndex!==0||mode!=='run')return
+ if(mode!=='run')return
  const a=orderRun
  if(a.phase==='idle'){
   if(age>=a.cool&&rawCoins>=a.goal&&!recovery&&!droneRide&&!pk.level&&!pk.ride&&y<.15)orderOffer()
@@ -7426,16 +7430,15 @@ function orderGuide(a,pickup,tx,ty,tz){
  }
  const dx=tx-x
  return {level,turn,ahead:Math.max(0,-tz),dir:Math.abs(dx)<.95?0:Math.sign(dx),
-  tilt:turn?Math.sign(level-1):0,tx,ty,tz}
+  tilt:Math.sign(level-(pk.level===-1?0:pk.level===3?3:1)),tx,ty,tz}
 }
 function drawOrders(){
- const a=orderRun,day=mapIndex===0,call=a.phase==='call',pickup=a.phase==='pickup',active=pickup||a.phase==='delivery'
+ const a=orderRun,call=a.phase==='call',pickup=a.phase==='pickup',active=pickup||a.phase==='delivery'
  const complete=age-a.transfer<.30
  const moving=a.sender==='sell',face=pickup&&age-a.accepted<3
  const hud=$('orderBox')
  hud.setAttribute?.('data-alert',a.failed&&a.phase==='idle'?'1':'0')
- hud.hidden=!day||(!active&&!call&&age>=a.until)
- if(!day){renderOrderWorld?.(null);return}
+ hud.hidden=!active&&!call&&age>=a.until
  if(!hud.hidden){
   $('orderCall').hidden=!call;$('orderTask').hidden=call
   if(call){
@@ -7448,7 +7451,7 @@ function drawOrders(){
    $('orderHint').textContent=active?tr(orderNames[a.type])+' / +'+a.reward:tr('ORDER')+' '+String(a.attempts).padStart(2,'0')
    $('orderTitle').textContent=pickup?tr(moving?'INTERCEPT':'PICKUP'):active?tr(orderPlaces[a.place]):tr(a.message)+(a.message==='DELIVERED'?'  +'+a.lastReward:'')
    $('orderLine').textContent=pickup?tr(moving?'Catch the courier':'Pick up the bag'):active?(a.type==='express'?tr('{time} s left',{time:Math.max(0,Math.ceil(a.deadline-age))}):tr(a.type==='fragile'?'Avoid hits':'Hand over the bag')):tr('Streak')+' ×'+a.streak
-   $('orderFloor').textContent=$('orderDirection').textContent=''
+   if(!active)$('orderFloor').textContent=$('orderDirection').textContent=''
   }
  }
  if(!active&&!complete){renderOrderWorld?.(null);return}
@@ -7601,7 +7604,7 @@ const gameAudio=createGameAudio({...sfxAssets,...(typeof deliveryCues==='undefin
 const menuTracks=['menu_music_1','menu_music_2','menu_music_3']
 const countdownCues=['voice_LetsGO','voice_one','voice_two','voice_three']
 const musicState=()=>gameAudio.musicMuted?'OFF':'ON'
-const isMenuScreen=screen=>screen==='start'||screen==='levels'||screen==='leaderboards'
+const usesMenuMusic=screen=>screen==='start'||screen==='levels'||screen==='leaderboards'||screen==='end'
 let menuTrackIndex=-1
 const ambientAudio=['31_endless_city_loop','32_night_circuit_loop','33_net_loop']
 const footstepAudio=['05_footstep_01','05_footstep_02','05_footstep_03','05_footstep_04']
@@ -7618,7 +7621,7 @@ function syncSoundLoops(){
  const running=mode==='run'&&!document.hidden
  if(!running){gameAudio.stop('08_slide');gameAudio.stop('orderRing')}
  const ambient=running||mode==='intro'&&!document.hidden
- gameAudio.setLoop('menu',isMenuScreen(mode)?menuTracks[menuTrackIndex]:null,{volume:.32})
+ gameAudio.setLoop('menu',usesMenuMusic(mode)?menuTracks[menuTrackIndex]:null,{volume:.32})
  mixRoute(courierArea(),pk.ride==='zip',running,ambient)
  gameAudio.setLoop('magnet',running&&magnet>0?'21_magnet_loop':null,{volume:.48})
  gameAudio.setLoop('nitro',running&&nitro>0?'24_nitro_loop':null,{volume:.42})
@@ -7837,7 +7840,7 @@ const wordmark=`<svg class="wordmark" viewBox="0 0 584 58" aria-hidden="true">
 const nightMap=1,netMap=2
 const mapNames=['Endless City','Night Circuit','NEO'],sceneryLimit=6,mapScenery=mapNames.map(()=>new Map())
 const jacieGoal=10,nightScoreGoal=3000,neoScoreGoal=5000,pinkyStarGoal=8,quackerTimeGoal=600
-const buildVersion='0.7.9',progressKey='code-run-progress-v1'
+const buildVersion='0.7.11',progressKey='code-run-progress-v1'
 const analytics=createCodeRunAnalytics(buildVersion)
 const leaderboardMaps=['endless-city','night-circuit','neo']
 const leaderboardProject=document.querySelector('meta[name="code-run-supabase"]')?.content?.trim()
@@ -8904,7 +8907,7 @@ function panel(m){
  if(m==='end'&&lives>0)m='revive'
  if(m==='run'&&analytics.enabled)analytics.startRun({...runAnalyticsSnapshot(),hero_mask:heroes.reduce((mask,_,i)=>mask|(heroUnlocked(i)?1<<i:0),0),map_mask:mapNames.reduce((mask,_,i)=>mask|(mapUnlocked(i)?1<<i:0),0),opening:runOpening})
  if(m==='end'&&!returningFromBoard)analytics.endRun(runAnalyticsSnapshot())
- if(isMenuScreen(m)&&!isMenuScreen(mode))menuTrackIndex=(menuTrackIndex+1)%menuTracks.length
+ if(usesMenuMusic(m)&&!usesMenuMusic(mode))menuTrackIndex=(menuTrackIndex+1)%menuTracks.length
  gestures.clear()
  mode=m
  if(m==='intro'){
@@ -8913,7 +8916,7 @@ function panel(m){
  }
  syncSoundLoops()
  mapSwipe=null
- main.className=m+(mapIndex===0&&m==='run'?' day-ui':'')
+ main.className=m+(m==='run'?' day-ui':'')
  $('nitro-trigger').disabled=m!=='run'||!canStartNitro()
  const info=$('info')
  info.hidden=['intro','run','fail'].includes(m)
@@ -9963,7 +9966,7 @@ function draw(){
  $('score').className=pulse>0?'pop':''
  hudNumber($('score'),score)
  hudNumber($('coins'),coins)
- if(mapIndex===0)hudNumber($('deliveryTotal'),orderRun.completed)
+ hudNumber($('deliveryTotal'),orderRun.completed)
  const multiplierHud=$('multiplier-status'),rewardBanner=$('reward-pop')
  $('power-status').hidden=magnet<=0&&multiplierTime<=0&&droneRide<=0
  $('magnet-edge').hidden=magnet<=0
