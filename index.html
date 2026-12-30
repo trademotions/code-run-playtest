@@ -1631,6 +1631,17 @@ body,#startup{background-color:var(--ink)}
 #game #info .rating-grade{color:var(--lime);font-family:var(--display);text-shadow:none}
 #game #info input,#playtest-code{background:var(--ink);color:var(--white);border-color:var(--muted)}
 #game #info .menu-link-row button .button-label{font:700 clamp(10px,3.2cqw,15px)/1.1 var(--body);letter-spacing:.01em;overflow-wrap:normal}
+#game #info button[data-cmd]{
+ --button-fill:#4334ff;
+ background-color:var(--button-fill);color:var(--white)
+}
+#game #info button[data-cmd]:is(:disabled,[aria-pressed=false]){
+ --button-fill:var(--white);color:var(--ink);opacity:1
+}
+#game #info button[data-cmd]:is([aria-pressed=true],:enabled:active){
+ --button-fill:var(--lime);color:var(--ink);background-color:var(--button-fill)
+}
+#game #info button[data-cmd] b{color:inherit}
 </style>
 <style>
 /* The day run uses the existing HUD nodes, gesture handling and progress values. */
@@ -1793,12 +1804,15 @@ main.day-ui.run #deliveryChip{position:absolute;display:flex;align-items:center;
 }
 #game:not(.run)>#nitro-trigger,#game>#nitro-trigger[hidden]{display:none}
 #game.run>#nitro-trigger:not([hidden]){
- position:absolute;inset:auto auto calc(var(--bottom) + 10.5%) 50%;translate:-50% 0;
- background:#131315;color:#e4e4e6;border:0;z-index:8;width:clamp(146px,43cqw,209px);
- padding:9px 14px;min-height:56px;box-shadow:0 0 16px #e4e4e640;
- font-size:11px;letter-spacing:.22em;text-shadow:none;animation:none;touch-action:manipulation
+ position:absolute;inset:auto auto calc(var(--bottom) + 10.5%) max(10px,env(safe-area-inset-left));translate:none;
+ background:#131315;color:#e4e4e6;border:0;z-index:8;width:clamp(64px,18cqw,84px);height:auto;aspect-ratio:1;
+ padding:5px;min-height:0;box-shadow:0 0 16px #e4e4e640;
+ font-size:11px;letter-spacing:.22em;text-shadow:none;animation:none;touch-action:none
 }
-#game>#nitro-trigger .nitro-prompt{color:#c0fe03}
+body:has(#game.run),#game.run,#game.run button{touch-action:none}
+#game>#nitro-trigger .nitro-prompt{color:#c0fe03;white-space:normal;grid-template-columns:1fr}
+#game>#nitro-trigger .nitro-arrow{display:none}
+#game>#nitro-trigger .nitro-label{font-size:clamp(12px,3.8cqw,17px);line-height:1.05}
 #game>#nitro-trigger::before{
  content:"";position:absolute;inset:0;pointer-events:none;
  background:repeating-linear-gradient(90deg,#c0fe03 0 8px,transparent 8px 12px,#e4e4e6 12px 20px,transparent 20px 24px) top left/24px 3px repeat-x,
@@ -7583,6 +7597,26 @@ function orderStreetLane(at){
  const t=tracks.find(t=>t.n===Math.floor(at/L))
  return !t||t.plan.combo?0:t.plan.safe
 }
+function droneDeckBase(base){
+ while(courseAt(base/L))base+=L
+ return base
+}
+function locateOrderDrone(a){
+ const track=current(a.base)
+ if(!track)return
+ if(a.deckPrepared!==track.n){
+  for(const item of track.items){
+   const gap=track.plan.roof?.gap??36
+   const approach=item.l===track.lane&&item.d<=gap
+   const landing=item.d>=gap-1&&item.d<=gap+12
+   if(item.type===undefined||(!approach&&!landing))continue
+   item.hit=true;item.a.visible=false
+  }
+  a.deckPrepared=track.n
+ }
+ a.lane=track.lane
+ a.end=a.base+(track.plan.roof?.gap??36)-1
+}
 function orderOffer(forcedType,forcedPlace){
  const a=orderRun
  if(mode!=='run'||a.phase!=='idle'||pk.level||pk.ride)return false
@@ -7597,18 +7631,18 @@ function orderOffer(forcedType,forcedPlace){
  }
  const street={place:'street',base:(pickN+2+extra)*L}
  const droneRecipient=(a.attempts+1)%5===0
- const route=droneRecipient?street:forcedPlace?(forcedPlace==='street'?street:places.find(p=>p.place===forcedPlace)):
+ const route=droneRecipient?{place:'street',base:droneDeckBase(street.base)}:forcedPlace?(forcedPlace==='street'?street:places.find(p=>p.place===forcedPlace)):
   places.find(p=>p.place!==a.lastPlace)??street
  if(!route)return false
  const {base,place}=route
  const type=forcedType||(['standard','express','fragile'][a.attempts%3])
- const end=base+(place==='metro'?139:place==='roof'?181:70)
+ const end=base+(droneRecipient?35:place==='metro'?139:place==='roof'?181:70)
  const idx=a.attempts+Math.max(0,runOpening-1)
  const sender=contactFamilies[idx%4],skin=(Math.floor(idx/4)+runOpening)%2
  const receiver=sender==='sell'?['s1','corp','torg'][Math.floor(idx/4)%3]:sender
  const reward={standard:300,express:600,fragile:800}[type]
  // Keep the offer valid even if the player accelerates before answering.
- Object.assign(a,{phase:'call',failed:false,droneRecipient,extra,sender,receiver,skin,pick,base,place,type,end,reward,lane:orderStreetLane(pick),ring:age,
+ Object.assign(a,{phase:'call',failed:false,deckPrepared:-1,droneRecipient,extra,sender,receiver,skin,pick,base,place,type,end,reward,lane:orderStreetLane(pick),ring:age,
   expires:age+6,entry:place==='metro'?metroLanes(base/L)[0]:place==='roof'?-routeSign(base/L):0})
  a.echo=false;ringOrder(a)
  return true
@@ -7622,7 +7656,9 @@ function orderAccept(){
  const ready=Math.max(d+35,pk.level===3?here+218:pk.level===-1?here+165:0)
  while(a.pick<ready)a.pick+=L
  if(a.pick+26+a.extra*L>a.base){
-  a.place='street';a.base=a.pick-70+(2+a.extra)*L;a.end=a.base+70;a.entry=0
+  a.place='street';a.base=a.pick-70+(2+a.extra)*L
+  if(a.droneRecipient)a.base=droneDeckBase(a.base)
+  a.end=a.base+(a.droneRecipient?35:70);a.entry=0
  }
  Object.assign(a,{phase:'pickup',start:d,accepted:age,lane:orderStreetLane(a.pick),damaged:false,lastPlace:a.place,lastType:a.type})
  gameAudio.stop('orderRing')
@@ -7681,12 +7717,13 @@ function orderTick(){
   return
  }
  if(a.type==='express'&&age>a.deadline){finishOrder(false,'TIME UP');return}
- if(a.place==='street'&&current(a.end))a.lane=orderStreetLane(a.end)
+ if(a.droneRecipient)locateOrderDrone(a)
+ else if(a.place==='street'&&current(a.end))a.lane=orderStreetLane(a.end)
  const level=a.place==='metro'?-1:a.place==='roof'?3:0
  const entered=pk.level===level&&(level===0?street:routeStart(Math.floor(d/L))*L===a.base)
  if(level&&d>a.base+(level===3?36:12)&&!entered){finishOrder(false,'ENTRANCE MISSED');return}
  const close=Math.abs(x-2*a.lane)<.94&&Math.abs(d-a.end)<=(a.droneRecipient?1.2:2)
- const jumpContact=pk.canGrab&&!droneRide&&slide<=0&&y>=1.15&&y<=1.95
+ const jumpContact=pk.canGrab&&!droneRide&&slide<=0&&pk.fromHeight>=H-.15&&y>=H+.55&&y<=H+1.95
  if(entered&&close&&(!a.droneRecipient||jumpContact))finishOrder(true)
  else if(d>a.end+2)finishOrder(false,'RECIPIENT MISSED')
 }
@@ -7695,14 +7732,14 @@ function customerX(center,moving){
  return moving?center:center+(center<0?-.68:.68)
 }
 function orderGuide(a,pickup,tx,ty,tz){
- const level=pickup||a.place==='street'?1:a.place==='metro'?0:3
+ const level=!pickup&&a.droneRecipient?2:pickup||a.place==='street'?1:a.place==='metro'?0:3
  const u=d-a.base
- const entered=level===1||pk.level===(level===0?-1:3)&&routeStart(Math.floor(d/L))*L===a.base
+ const entered=level===2?y>=H-.15:level===1||pk.level===(level===0?-1:3)&&routeStart(Math.floor(d/L))*L===a.base
  const turn=!entered
  if(turn){
   // Start of stairs, or foot of ramp -> inclined girder -> roof threshold.
-  const gate=level===0?12:u<16?16:u<28?28:36
-  tx=a.entry*2
+  const gate=level===2?(current(a.base)?.plan.roof?.start??20):level===0?12:u<16?16:u<28?28:36
+  tx=(level===2?a.lane:a.entry)*2
   ty=gate===36?5:gate===28?H:0
   tz=u-gate
  }else{
@@ -7711,7 +7748,7 @@ function orderGuide(a,pickup,tx,ty,tz){
  }
  const dx=tx-x
  return {level,turn,ahead:Math.max(0,-tz),dir:Math.abs(dx)<.95?0:Math.sign(dx),
-  tilt:Math.sign(level-(pk.level===-1?0:pk.level===3?3:1)),tx,ty,tz}
+  tilt:Math.sign(level-(pk.level===-1?0:pk.level===3?3:y>=H-.15?2:1)),tx,ty,tz}
 }
 function drawOrders(){
  const a=orderRun,call=a.phase==='call',pickup=a.phase==='pickup',active=pickup||a.phase==='delivery'
@@ -7737,7 +7774,7 @@ function drawOrders(){
  }
  if(!active&&!complete){renderOrderWorld?.(null);return}
  const at=pickup?a.pick:a.end,remaining=at-d
- const floor=pickup||a.place==='street'?0:a.place==='roof'?5:-4.8
+ const floor=!pickup&&a.droneRecipient?H:pickup||a.place==='street'?0:a.place==='roof'?5:-4.8
  // Keep the courier inside the actual pickup segment. Ease into the
  // rendezvous lane along the planned path rather than running through trucks.
  const targetZ=pickup&&moving?-remaining*.74:d-at
@@ -8197,7 +8234,7 @@ const wordmark=`<svg class="wordmark" viewBox="0 0 584 58" aria-hidden="true">
 const nightMap=1,netMap=2
 const mapNames=['Endless City','Night Circuit','NEO'],sceneryLimit=6,mapScenery=mapNames.map(()=>new Map())
 const jacieGoal=10,nightScoreGoal=3000,neoScoreGoal=5000,pinkyStarGoal=8,quackerTimeGoal=600
-const buildVersion='0.8.16',progressKey='code-run-progress-v1'
+const buildVersion='0.8.17',progressKey='code-run-progress-v1'
 const analytics=createCodeRunAnalytics(buildVersion)
 const leaderboardMaps=['endless-city','night-circuit','neo']
 const leaderboardProject=document.querySelector('meta[name="code-run-supabase"]')?.content?.trim()
@@ -10396,10 +10433,22 @@ function draw(){
  drawOrders()
  renderGame(scene,camera,updateSpeedBlur(dt))
 }
+const buttonSwipes=new Map()
+main.addEventListener?.('click',e=>{
+ const button=buttonSwipes.get(e.pointerId)
+ if(button&&e.detail&&button.contains(e.target)){
+  e.preventDefault()
+  e.stopImmediatePropagation()
+ }
+ buttonSwipes.delete(e.pointerId)
+},true)
 main.onpointerdown=e=>{
- if(mode!=='run'||e.target.closest?.('button')||e.button>0)return
- main.setPointerCapture(e.pointerId)
- gestures.set(e.pointerId,{x:e.clientX,y:e.clientY,at:e.timeStamp,event:recovery})
+ buttonSwipes.delete(e.pointerId)
+ if(mode!=='run'||e.button>0)return
+ const button=e.target.closest?.('button')
+ const capture=button||main
+ capture.setPointerCapture(e.pointerId)
+ gestures.set(e.pointerId,{x:e.clientX,y:e.clientY,at:e.timeStamp,event:recovery,button})
 }
 function swipe(e){
  const start=gestures.get(e.pointerId)
@@ -10407,6 +10456,10 @@ function swipe(e){
  const dx=e.clientX-start.x,dy=e.clientY-start.y
  if(Math.max(Math.abs(dx),Math.abs(dy))<14)return
  gestures.delete(e.pointerId)
+ if(start.button){
+  buttonSwipes.set(e.pointerId,start.button)
+  main.setPointerCapture(e.pointerId)
+ }
  if(mode==='run')action(Math.abs(dx)>Math.abs(dy)?Math.sign(dx):dy<0?'jump':'slide')
 }
 main.onpointermove=swipe
@@ -10414,9 +10467,14 @@ main.onpointerup=e=>{
  swipe(e)
  const start=gestures.get(e.pointerId)
  gestures.delete(e.pointerId)
- if(start&&start.event===recovery&&e.timeStamp-start.at<450)tapSpeed()
+ if(start&&!start.button&&start.event===recovery&&e.timeStamp-start.at<450)tapSpeed()
 }
 main.onpointercancel=main.onlostpointercapture=e=>gestures.delete(e.pointerId)
+// On wide displays the playfield is letterboxed. Capture a gesture begun
+// in either margin so its subsequent events follow the same input path.
+document.addEventListener?.('pointerdown',e=>{
+ if(!main.contains(e.target))main.onpointerdown(e)
+})
 $('pause').onclick=()=>{ $('pause').blur();action('pause') }
 $('orderCall').onclick=orderAccept
 main.append?.($('nitro-trigger'))
