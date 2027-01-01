@@ -6515,9 +6515,8 @@ function parkourStep(dt,prev){
   // Sweep the sill before resolving the next floor. Allow a small toe clearance.
   const dir=routeSign(n)
   if(prev<36&&u>=36&&x*dir< -1){
-   const takeoff=pk.takeoff-n*L
-   // Catch a running jump at the sill, including a late press during ledge grace.
-   const through=k==='roof'?y>=4.7:takeoff>=29&&takeoff<=33.2&&y>=4.18
+   // The window catches feet that clear its lip, including jumps during ledge grace.
+   const through=y>=(k==='roof'?4.7:4.18)
    if(through){
     pk.level=3;pk.deckEnd=n*L+196;y=Math.max(y,5);v=0
     pk.flipRequest=false
@@ -8116,6 +8115,9 @@ function createStreetPatrol(){
  let status='off',at=0,guardX=0,lastBlock=-1,nextBlock=0,phaseAt=0,stride=0,step=0,lastDraw=0
  function clear(){stage.visible=false;target.hidden=true;status='off'}
  function reset(){fx.reset();clear();lastBlock=-1;nextBlock=0;lastDraw=0;kickedAt=-Infinity}
+ function inReachOfPatrol(){
+  return !pk.level&&!pk.ride&&!droneRide&&y<H-.2&&orderRun.phase==='idle'
+ }
  function tick(dt){
   const block=Math.floor((d+32)/L)
   if(block!==lastBlock){
@@ -8131,8 +8133,9 @@ function createStreetPatrol(){
   if(status==='off')return
   const gap=at-d
   if(status==='down'){if(age-phaseAt>1.8)clear();return}
-  if(gap< -5||pk.level||pk.ride||droneRide||orderRun.phase!=='idle'){clear();return}
+  if(gap< -5){clear();return}
   step=0
+  if(!inReachOfPatrol())return
   if(gap<30){
    step=Math.max(-dt*5.5,Math.min(dt*5.5,lane*2-guardX))
    guardX+=step;stride+=Math.abs(step)
@@ -8140,12 +8143,12 @@ function createStreetPatrol(){
   if(swingStart===-Infinity&&gap<=.85+speed*.45){
    swingStart=age
   }
-  if(gap<.85&&Math.abs(x-guardX)<1.25&&safeTime<=0&&y<2.1){
+  if(Math.abs(gap)<.85&&Math.abs(x-guardX)<1.25&&safeTime<=0&&y<2.1){
    status='strike';target.hidden=true;fx.trigger('player',x,y+1,0);fail('impact',null,null,'batonShock')
   }
  }
  function hit(){
-  if(mode!=='run'||status!=='ready'||target.hidden||target.dataset.locked!=='true'||at-d>strikeDistance()||at-d<.25)return false
+  if(!inReachOfPatrol()||mode!=='run'||status!=='ready'||target.hidden||target.dataset.locked!=='true'||at-d>strikeDistance()||at-d<.25)return false
   fx.trigger('guard',guardX,1.15,d-at)
   status='down';phaseAt=age;kickedAt=age;target.hidden=true
   gameAudio.play('guardImpact',{volume:.7})
@@ -8201,7 +8204,7 @@ function createStreetPatrol(){
   const height=Math.max(.012,bounds.bottom-bounds.top),halfWidth=height*.26/camera.aspect
   bounds.top-=height*.14;bounds.bottom+=height*.07
   projectJoint(chest);bounds.left=aim.x-halfWidth;bounds.right=aim.x+halfWidth
-  target.hidden=mode!=='run'||status!=='ready'||gap>revealDistance()||gap<.25||aim.x<0||aim.x>1||aim.y<0||aim.y>1
+  target.hidden=!inReachOfPatrol()||mode!=='run'||status!=='ready'||gap>revealDistance()||gap<.25||aim.x<0||aim.x>1||aim.y<0||aim.y>1
   if(!target.hidden){
    const filled=clamp01((revealDistance()-gap)/(revealDistance()-strikeDistance()))
    const locked=gap<=strikeDistance()
@@ -8594,7 +8597,7 @@ const wordmark=`<svg class="wordmark" viewBox="0 0 584 58" aria-hidden="true">
 const nightMap=1,netMap=2
 const mapNames=['Endless City','Night Circuit','NEO'],sceneryLimit=6,mapScenery=mapNames.map(()=>new Map())
 const jacieGoal=10,nightScoreGoal=3000,neoScoreGoal=5000,pinkyStarGoal=8,quackerTimeGoal=600
-const buildVersion='0.8.28',progressKey='code-run-progress-v1'
+const buildVersion='0.8.29',progressKey='code-run-progress-v1'
 const analytics=createCodeRunAnalytics(buildVersion)
 const leaderboardMaps=['endless-city','night-circuit','neo']
 const leaderboardProject=document.querySelector('meta[name="code-run-supabase"]')?.content?.trim()
