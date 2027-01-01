@@ -2105,9 +2105,9 @@ function layout(n,entry,exit,night=false,opening=0){
  return {blocks,route,safe,breather}
 }
 
-function variedLayout(n,entry,exit,opening,night=false){
- // Retain the five tested opening encounters.
- if(n===0)return layout(n,entry,exit,night,opening)
+function variedLayout(n,entry,exit,opening,night=false,proceduralStart=false){
+ // Explicit test openings retain their original distances and geometry.
+ if(n===0&&!proceduralStart)return layout(n,entry,exit,night,opening)
  const lanePattern=(lane,type)=>lanes.map(l=>l===lane?type:'.').join('')
  const safe=lanes.find(l=>l!==entry&&l!==exit),breather=n%4===3
  const rampStart=choose([16,20,24])
@@ -2118,13 +2118,13 @@ function variedLayout(n,entry,exit,opening,night=false){
  for(let i=0;i<=chainCount;i++){
   roof.kinds.push(choose([0,1,2,3,4,5,6].filter(kind=>kind!==roof.kinds.at(-1))))
  }
- const openingPattern=choose((n>=4&&!breather?hard:easy).filter(pattern=>pattern[safe+1]==='.'))
+ const openingPattern=n===0?lanePattern(choose([entry,exit]),[0,1,2,7,8][opening-1]):choose((n>=4&&!breather?hard:easy).filter(pattern=>pattern[safe+1]==='.'))
  const traffic=n>=3&&!breather&&Math.random()<.30?'B':(n+Math.floor(Math.random()*2))%2===0?'3':'4'
  const riderAt=roof.gap+choose([4,6,8])
  const trolleyAt=choose([23,25,27,29])
  const vehicleAt=choose([riderAt+10,riderAt+12,riderAt+14].filter(at=>at<=62))
  const rows=[
-  {at:10,pattern:openingPattern},
+  {at:n===0?choose([11,13,15].filter(at=>at<=rampStart-3)):10,pattern:openingPattern},
   {at:trolleyAt,pattern:lanePattern(exit,'9')},
   {at:riderAt,pattern:lanePattern(entry,'A')},
   {at:vehicleAt,pattern:lanePattern(vehicleAt>roof.end+4?choose([exit,entry]):entry,traffic)},
@@ -6839,6 +6839,90 @@ function planStreetCoins(t){
  }
 }
 
+// Final placement runs after the adaptive encounters, branch trails and extra coins.
+// Coordinates are relative to the chunk. A box may be a solid or a reserved pickup.
+function reservePickupSpace(t){
+ const base=routeStart(t.n),offset=(t.n-base)*L,kind=t.special
+ const volumes=[]
+ function box(x,at,width,depth,bottom,top){
+  volumes.push({x,at,width,depth,bottom,top})
+ }
+ const previous=tracks.find(q=>q!==t&&q.n===t.n-1)
+ for(const source of previous?[previous,t]:[t]){
+  for(const o of source.items){
+   if(o.type===undefined)continue
+   const first=obstacleApproach(o.type,Infinity),last=obstacleApproach(o.type,-Infinity)
+   const at=(source.n-t.n)*L+o.d+(first+last)/2
+   const depth=o.depth+(last-first)/2
+   if(at+depth<-.6)continue
+   box(o.l*2,at,Math.max(o.width,o.vehicle?.visualHalfWidth??0,o.type===8?1.02:.8),depth,0,o.height)
+  }
+ }
+ if(isHigh(kind)){
+  // Include the complete upper floor, its furniture and breakable window panes.
+  box(0,116-offset,3.8,80,4.64,5)
+  for(const [at,l,height,depth] of upperHazards(kind)){
+   box(l*2*routeSign(base),at-offset,.88,depth,5,5+height)
+  }
+  if(kind!=='roof')for(const at of [36,196])box(0,at-offset,3.8,.12,5,9.6)
+ }else if(kind==='metro'){
+  for(const [i,l] of metroObstacleLanes.entries()){
+   box(l*2,32+i*16-offset,.8,.82,-4.8,-3.8)
+  }
+ }
+ const roof=t.plan.roof
+ const start=roof?.start??20,gap=roof?.gap??36
+ const second=roof?.secondStart??40,end=roof?.end??48
+ function roadSurface(x,at,r){
+  let h=0
+  if(Math.abs(x-2*t.lane)<1+r&&at+r>start&&at-r<gap)
+   h=Math.min(H,(at+r-start)*.3)
+  if(Math.abs(x-2*t.exit)<1+r&&at+r>second&&at-r<end)h=H
+  if(isHigh(kind)&&x*routeSign(base)<-1+r){
+   const u=at+offset,edge=kind==='roof'?36:32
+   if(u+r>28&&u-r<edge)h=Math.max(h,H+(Math.min(u+r,edge)-28)*(kind==='roof'?.325:.3125))
+  }
+  return h
+ }
+ function priority(o){return o.branch&&o.reward?0:o.energy||o.reward?1:o.life?2:o.value===0?3:o.branch||o.arc?4:5}
+ const pickups=t.items.filter(o=>o.type===undefined&&(!o.hit||o.life||o.value===0)).sort((a,b)=>priority(a)-priority(b))
+ for(const o of pickups){
+  const r=o.value>0?.29:o.energy?.22:.5
+  const bottom=o.y+(o.arc?.43:o.value>0?.085:o.value===0?.025:.08)
+  const top=o.y+(o.arc?1.01:o.value>0?.64:1.04)
+  function fits(l,at){
+   const x=2*l
+   if(top>0&&bottom<roadSurface(x,at,r)-.01)return false
+   if(kind==='metro'&&!o.branch&&o.y===0){
+    const u=at+offset,[entry,exit]=metroLanes(base)
+    if(u>=12&&u<=24&&l===entry||u>=144&&u<=156&&l===exit)return false
+   }
+   for(const v of volumes){
+    if(top>v.bottom&&bottom<v.top&&Math.abs(v.x-x)<r+v.width&&Math.abs(v.at-at)<r+v.depth)return false
+   }
+   return true
+  }
+  let clear=fits(o.l,o.d)
+  if(!clear&&!o.branch&&!o.arc&&!(o.value>0)){
+   // Keep the intended tier and try the same lane first. Never move a roof
+   // letter into empty air, or a drink from the street onto a rooftop.
+   for(let delta=0;!clear&&delta<L;delta+=1.5){
+    for(const at of delta?[o.d+delta,o.d-delta]:[o.d]){
+     if(at<2||at>L-3)continue
+     for(const l of [o.l,...lanes]){
+      if(Math.abs(roadSurface(2*l,at,0)-o.y)>.05||!fits(l,at))continue
+      o.l=l;o.d=at;o.a.position.x=2*l;o.a.position.z=-at;clear=true;break
+     }
+     if(clear)break
+    }
+   }
+  }
+  o.placementBlocked=!clear
+  if(clear)box(o.l*2,o.d,r,r,bottom,top)
+  else{o.hit=true;o.a.visible=false}
+ }
+}
+
 // A support has a collision envelope and a separate hand contact point.
 // at is the collision row. shift compensates the wrist's +.175 m Z at frame 16.
 function* vaultSupports(){
@@ -8113,20 +8197,37 @@ function createStreetPatrol(){
  const bounds={left:0,right:0,top:0,bottom:0}
  let cueState=0,swingStart=-Infinity,kickedAt=-Infinity
  let status='off',at=0,guardX=0,lastBlock=-1,nextBlock=0,phaseAt=0,stride=0,step=0,lastDraw=0
+ let officeBase=null
  function clear(){stage.visible=false;target.hidden=true;status='off'}
  function reset(){fx.reset();clear();lastBlock=-1;nextBlock=0;lastDraw=0;kickedAt=-Infinity}
  function inReachOfPatrol(){
-  return !pk.level&&!pk.ride&&!droneRide&&y<H-.2&&orderRun.phase==='idle'
+  if(pk.ride||droneRide||orderRun.phase!=='idle')return false
+  if(officeBase!==null)return pk.level===3&&pk.deckEnd===officeBase*L+196&&y>=4.8
+  return !pk.level&&y<H-.2
  }
  function tick(dt){
   const block=Math.floor((d+32)/L)
   if(block!==lastBlock){
    lastBlock=block
    const track=current(block*L)
-   if(status==='off'&&track&&block>=nextBlock&&(!track.special||track.special==='wall')&&!pk.level&&!pk.ride&&!droneRide&&orderRun.phase==='idle'){
-    const row=[63,65,68].find(u=>track.items.every(o=>o.hit||o.type===undefined||Math.abs(o.d-u)>o.depth+2))
+   const base=routeStart(block)
+   const office=courseAt(base)==='office'&&block===base+1
+   const street=track&&(!track.special||track.special==='wall')&&!pk.level&&!pk.ride&&!droneRide
+   if(status==='off'&&track&&block>=nextBlock&&orderRun.phase==='idle'&&(office?Math.random()<.5:street)){
+    // Between rows of office furniture, keep all three patrol lanes clear.
+    const rows=office?[104-L,120-L,136-L]:[63,65,68]
+    let spawnLane=block%2?1:-1
+    const row=rows.find(u=>{
+     if(!office&&track.items.some(o=>!o.hit&&o.type!==undefined&&Math.abs(o.d-u)<=o.depth+2))return false
+     const free=[spawnLane,0,-spawnLane].find(l=>track.items.every(o=>
+      o.hit||o.type!==undefined||Math.abs(o.y-(office?5:0))>1.8||Math.abs(o.d-u)>1.4||Math.abs(o.l-l)>.6))
+     if(free===undefined)return false
+     spawnLane=free
+     return true
+    })
     if(row===undefined)return
-    cueState=0;at=block*L+row;guardX=2*(block%2?1:-1);stride=step=0;swingStart=-Infinity;status='ready'
+    officeBase=office?base:null
+    cueState=0;at=block*L+row;guardX=2*spawnLane;stride=step=0;swingStart=-Infinity;status='ready'
     nextBlock=block+2+Math.floor(Math.random()*3)
    }
   }
@@ -8143,13 +8244,13 @@ function createStreetPatrol(){
   if(swingStart===-Infinity&&gap<=.85+speed*.45){
    swingStart=age
   }
-  if(Math.abs(gap)<.85&&Math.abs(x-guardX)<1.25&&safeTime<=0&&y<2.1){
+  if(Math.abs(gap)<.85&&Math.abs(x-guardX)<1.25&&safeTime<=0&&y<(officeBase===null?0:5)+2.1){
    status='strike';target.hidden=true;fx.trigger('player',x,y+1,0);fail('impact',null,null,'batonShock')
   }
  }
  function hit(){
   if(!inReachOfPatrol()||mode!=='run'||status!=='ready'||target.hidden||target.dataset.locked!=='true'||at-d>strikeDistance()||at-d<.25)return false
-  fx.trigger('guard',guardX,1.15,d-at)
+  fx.trigger('guard',guardX,(officeBase===null?0:5)+1.15,d-at)
   status='down';phaseAt=age;kickedAt=age;target.hidden=true
   gameAudio.play('guardImpact',{volume:.7})
   return true
@@ -8170,7 +8271,7 @@ function createStreetPatrol(){
   fx.draw()
   if(status==='off')return
   const gap=at-d
-  stage.visible=gap<49
+  stage.visible=gap<49&&(officeBase===null||pk.deckEnd===officeBase*L+196)
   if(!stage.visible){target.hidden=true;return}
   const dt=Math.max(0,Math.min(.1,age-lastDraw));lastDraw=age
   let motion='idle',clipTime=age
@@ -8188,7 +8289,7 @@ function createStreetPatrol(){
   }
   stage.userData.motion=motion
   const recoil=falling?5*(1-Math.exp(-4*fallAge)):0
-  stage.position.set(guardX,falling?.85*Math.sin(Math.PI*clamp01(fallAge/.72)):0,-gap-recoil)
+  stage.position.set(guardX,(officeBase===null?0:5)+(falling?.85*Math.sin(Math.PI*clamp01(fallAge/.72)):0),-gap-recoil)
   body.rotation.y=Math.PI
   pose({x:0,y:0,d:0,v:0,age,dt,gesture:motion,gestureTime:clipTime})
   middleBase.getWorldPosition(aim);middleTip.getWorldPosition(tip)
@@ -8597,7 +8698,7 @@ const wordmark=`<svg class="wordmark" viewBox="0 0 584 58" aria-hidden="true">
 const nightMap=1,netMap=2
 const mapNames=['Endless City','Night Circuit','NEO'],sceneryLimit=6,mapScenery=mapNames.map(()=>new Map())
 const jacieGoal=10,nightScoreGoal=3000,neoScoreGoal=5000,pinkyStarGoal=8,quackerTimeGoal=600
-const buildVersion='0.8.29',progressKey='code-run-progress-v1'
+const buildVersion='0.8.30',progressKey='code-run-progress-v1'
 const analytics=createCodeRunAnalytics(buildVersion)
 const leaderboardMaps=['endless-city','night-circuit','neo']
 const leaderboardProject=document.querySelector('meta[name="code-run-supabase"]')?.content?.trim()
@@ -8687,7 +8788,7 @@ function formatRunClock(seconds){return Math.floor(seconds/60)+':'+String(second
 const featuredScenery=mapNames.map(()=>new Map()),streetFeatures=[1,0,0,0,1,1,2,4],streetHistory=[]
 const bridgeInterval=9
 const mapDetails=['Day · Clear','Night · Rain','Cyberspace']
-let mapIndex=0,night=false,net=false,sceneryCache=mapScenery[0],rain,runOpening=0,lastPlayedOpening=0
+let mapIndex=0,night=false,net=false,sceneryCache=mapScenery[0],rain,runOpening=0,lastPlayedOpening=0,proceduralStart=false
 function sceneryFor(n,index=mapIndex,featured=false){
  const variant=featured?n:n%sceneryLimit,cache=(featured?featuredScenery:mapScenery)[index]
  if(!cache.has(variant)){
@@ -8779,7 +8880,7 @@ const transport=transportModels.map((model,i)=>{
  const material=vehicleMaterial(model.texture)
  const yaw=[.92,-1.12][i]??0,bounds=geometry.boundingBox.clone().applyMatrix4(new T.Matrix4().makeRotationY(yaw))
  return {geometry,material,yaw,height:bounds.max.y,depth:Math.max(-bounds.min.z,bounds.max.z)+.13,
-  width:Math.min(.94,Math.max(-bounds.min.x,bounds.max.x)+.20)}
+  visualHalfWidth:Math.max(-bounds.min.x,bounds.max.x),width:Math.min(.94,Math.max(-bounds.min.x,bounds.max.x)+.20)}
 })
 const mopeds=transport.slice(0,3),yellowBus=transport[3],vans=transport.slice(4)
 const movingVans=vans.map(van=>({...van,material:van.material.clone()}))
@@ -8982,7 +9083,7 @@ function street(k){
  }
  function populate(n,lane){
  const safe=lanes.find(l=>l!==lane&&l!==exit)
- const plan=runOpening>0?variedLayout(n,lane,exit,runOpening,night):layout(n,lane,exit,night,runOpening)
+ const plan=runOpening>0?variedLayout(n,lane,exit,runOpening,night,proceduralStart):layout(n,lane,exit,night,runOpening)
  const base=routeStart(n),kind=courseAt(base),part=n-base,mod=courseAt(n)
  // Generate the street first. Reserve only the merge and takeoff envelopes.
  if(kind==='metro'){
@@ -9661,6 +9762,7 @@ function place(t,n){
   branchLoot(t,n,kind)
  }
  if(mapIndex!==netMap)planStreetCoins(t)
+ reservePickupSpace(t)
 }
 function styleRunner(hero,enabled){
  if(Boolean(hero.netStyled)===enabled)return
@@ -9953,7 +10055,7 @@ function refreshRouteLetters(){
  }
  for(const track of tracks)for(const o of track.items){
   const at=track.n*L+o.d
-  if((track.special&&track.special!=='metro'&&routeStart(track.n)===track.n&&o.d<60)||o.value!==0||!o.hit||at-d<4)continue
+  if((track.special&&track.special!=='metro'&&routeStart(track.n)===track.n&&o.d<60)||o.value!==0||o.placementBlocked||!o.hit||at-d<4)continue
   for(let offset=0;offset<word.length;offset++){
    const slot=(o.letterStart+offset)%word.length,letter=word[slot]
    if((count&(1<<slot))||active.has(letter)||at-(lastLetterAt.get(letter)??-Infinity)<letterRepeatDistance)continue
@@ -10024,7 +10126,7 @@ function updateStars(){
  for(const track of tracks){
   const star=track.star,position=track.n*L+star.d
   if((track.special&&track.special!=='metro'&&routeStart(track.n)===track.n)||!allowed){star.hit=true;star.a.visible=false;continue}
-  if(star.spawned||track.n%2===0||track.n%8===1)continue
+  if(star.placementBlocked||star.spawned||track.n%2===0||track.n%8===1)continue
   if(lives>0&&track.n%8!==5)continue
   const ahead=position-d
   if(ahead<12||ahead>64||position-lastStarSpawn<(lives===0?144:400))continue
@@ -10054,7 +10156,8 @@ function reset(startMode='start',opening){
  recovery=null;gestures.clear()
  clearPK()
  resetAdaptive()
- resetCourses(mapIndex===netMap||opening!==undefined)
+ proceduralStart=opening===undefined
+ resetCourses(mapIndex===netMap||!proceduralStart)
  gameplaySpeedBlur=0
  if(analytics.enabled)analytics.endRun(runAnalyticsSnapshot(),true)
  if(runTime>0)saveProgress()
