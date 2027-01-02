@@ -8284,7 +8284,8 @@ function createStreetPatrol(){
  function clear(){stage.visible=false;target.hidden=true;status='off'}
  function reset(){fx.reset();clear();lastBlock=-1;nextBlock=0;lastDraw=0;kickedAt=-Infinity}
  function inReachOfPatrol(){
-  if(pk.ride||droneRide||orderRun.phase!=='idle')return false
+  // Orders gate new spawns only. A call must not suspend an existing encounter.
+  if(pk.ride||droneRide)return false
   if(officeBase!==null)return pk.level===3&&pk.deckEnd===officeBase*L+196&&y>=4.8
   return !pk.level&&y<H-.2
  }
@@ -8758,7 +8759,7 @@ const wordmark=`<svg class="wordmark" viewBox="0 0 584 58" aria-hidden="true">
 const nightMap=1,netMap=2
 const mapNames=['Endless City','Night Circuit','NEO'],sceneryLimit=6,mapScenery=mapNames.map(()=>new Map())
 const jacieGoal=10,nightScoreGoal=3000,neoScoreGoal=5000,pinkyStarGoal=8,quackerTimeGoal=600
-const buildVersion='0.8.33',progressKey='code-run-progress-v1'
+const buildVersion='0.8.34',progressKey='code-run-progress-v1'
 const analytics=createCodeRunAnalytics(buildVersion)
 const leaderboardMaps=['endless-city','night-circuit','neo']
 const leaderboardProject=document.querySelector('meta[name="code-run-supabase"]')?.content?.trim()
