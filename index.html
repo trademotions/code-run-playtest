@@ -7908,7 +7908,7 @@ function orderTick(){
  if(mode!=='run')return
  const a=orderRun
  if(a.phase==='idle'){
-  if(age>=a.cool&&rawCoins>=a.goal&&!recovery&&!droneRide&&!pk.level&&!pk.ride&&y<.15)orderOffer()
+  if(age>=a.cool&&rawCoins>=a.goal&&!recovery&&!droneRide&&!pk.level&&!pk.ride&&y<.15&&!streetPatrol?.blocksIncomingCall())orderOffer()
   return
  }
  if(a.phase==='call'){
@@ -8289,7 +8289,11 @@ function createStreetPatrol(){
   if(officeBase!==null)return pk.level===3&&pk.deckEnd===officeBase*L+196&&y>=4.8
   return !pk.level&&y<H-.2
  }
- function tick(dt){
+ function blocksIncomingCall(){
+  if(status==='down')return age-phaseAt<1.8
+  return status==='ready'&&at-d>=-2
+ }
+ function tick(dt,previousDistance=d,previousX=x){
   const block=Math.floor((d+32)/L)
   if(block!==lastBlock){
    lastBlock=block
@@ -8318,9 +8322,10 @@ function createStreetPatrol(){
   if(status==='off')return
   const gap=at-d
   if(status==='down'){if(age-phaseAt>1.8)clear();return}
-  if(gap< -5){clear();return}
+  if(gap< -5&&at-previousDistance<-.85){clear();return}
   step=0
   if(!inReachOfPatrol())return
+  const previousGuardX=guardX
   if(gap<30){
    step=Math.max(-dt*5.5,Math.min(dt*5.5,lane*2-guardX))
    guardX+=step;stride+=Math.abs(step)
@@ -8328,7 +8333,10 @@ function createStreetPatrol(){
   if(swingStart===-Infinity&&gap<=.85+speed*.45){
    swingStart=age
   }
-  if(Math.abs(gap)<.85&&Math.abs(x-guardX)<1.25&&safeTime<=0&&y<(officeBase===null?0:5)+2.1){
+  // Test where the runner crossed the patrol, even if a fast frame ended past it.
+  const fraction=d>previousDistance?clamp01((at-previousDistance)/(d-previousDistance)):1
+  const lateralGap=previousX-previousGuardX+(x-previousX-step)*fraction
+  if(gap<.85&&at-previousDistance>-.85&&Math.abs(lateralGap)<1.25&&safeTime<=0&&y<(officeBase===null?0:5)+2.1){
    status='strike';target.hidden=true;fx.trigger('player',x,y+1,0);fail('impact',null,null,'batonShock',[guardX,at,.28,.24,officeBase===null?0:5,2.4])
   }
  }
@@ -8405,7 +8413,7 @@ function createStreetPatrol(){
    target.style.left=(100*aim.x)+'%';target.style.top=(100*aim.y)+'%'
   }
  }
- return {reset,tick,draw,hitBody,get kickAge(){return age-kickedAt},hideTarget:()=>{target.hidden=true}}
+ return {reset,tick,draw,hitBody,blocksIncomingCall,get kickAge(){return age-kickedAt},hideTarget:()=>{target.hidden=true}}
 }
 
 function hudNumber(label,n,suffix='',prefix=''){
@@ -8759,7 +8767,7 @@ const wordmark=`<svg class="wordmark" viewBox="0 0 584 58" aria-hidden="true">
 const nightMap=1,netMap=2
 const mapNames=['Endless City','Night Circuit','NEO'],sceneryLimit=6,mapScenery=mapNames.map(()=>new Map())
 const jacieGoal=10,nightScoreGoal=3000,neoScoreGoal=5000,pinkyStarGoal=8,quackerTimeGoal=600
-const buildVersion='0.8.34',progressKey='code-run-progress-v1'
+const buildVersion='0.8.35',progressKey='code-run-progress-v1'
 const analytics=createCodeRunAnalytics(buildVersion)
 const leaderboardMaps=['endless-city','night-circuit','neo']
 const leaderboardProject=document.querySelector('meta[name="code-run-supabase"]')?.content?.trim()
@@ -10527,7 +10535,7 @@ function tick(dt){
  if(buffer>0&&grace>0){pk.vault=vaultTarget(previousFloor,speed*dt/flightDt);pk.jumpScale=pk.vault?.lift??1;pk.rollAt=-100;pk.canGrab=true;pk.fromHeight=previousFloor;pk.flipRequest=false;pk.takeoff=d;v=jumpV*pk.jumpScale;slide=buffer=grace=0;gameAudio.play('06_jump_takeoff')}
  buffer=Math.max(0,buffer-dt);slide=Math.max(0,slide-dt)
  if(wasSliding&&slide===0)gameAudio.stop('08_slide')
- const prev=d%L
+ const previousDistance=d,previousX=x,prev=d%L
  d+=travelSpeed()*dt
  if(d%L<prev&&mapIndex!==netMap&&!droneRide&&!pressure&&!slow&&!safeTime)performanceEvent('clean')
  if(d%L<prev&&routeStart(Math.floor(d/L))===Math.floor(d/L)&&!(pk.ride==='zip'&&pk.side===1)){pk.level=0;pk.used=false;pk.side=0;pk.ride='';pk.bonus=false}
@@ -10762,7 +10770,7 @@ function tick(dt){
  orderTick()
  if(typeof createStreetPatrol==='function'&&mode==='run'){
   streetPatrol??=createStreetPatrol()
-  streetPatrol.tick(dt)
+  streetPatrol.tick(dt,previousDistance,previousX)
  }
  if(routeLettersChanged)refreshRouteLetters()
  updateRunRecords();animateChallengeToast()
